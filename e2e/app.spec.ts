@@ -467,3 +467,34 @@ test("admin: a name typed while scanning is sent to the shared catalog", async (
   await expect(page.getByRole("button", { name: /^Admin/ })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("adminToken"))).toBeNull();
 });
+
+/** QR module matrix for a text, with a white border (what a printed/phone QR looks like). */
+async function qrMatrix(text: string) {
+  const { default: qrcode } = await import("qrcode-generator");
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = Array.from({ length: n + 8 }, () => Array(n + 8).fill(false));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) m[y + 4][x + 4] = q.isDark(y, x);
+  return m;
+}
+const showQr = async (p: Page, text: string | null) => {
+  const m = text ? await qrMatrix(text) : null;
+  await p.evaluate((x) => (window as any).__setQr(x), m);
+};
+
+test("scan: a share QR opens the join question; other QR codes do nothing", async ({ page }) => {
+  await open(page);
+  const lookups: string[] = [];
+  page.on("request", (r) => { if (/openfoodfacts/.test(r.url())) lookups.push(r.url()); });
+  await nav(page, "Scan").click();
+  await page.waitForTimeout(800);
+
+  await showQr(page, "https://example.com/shop?id=42");
+  await page.waitForTimeout(2000);
+  await expect(page.getByRole("dialog", { name: "Join this list?" })).toHaveCount(0);
+  expect(lookups).toHaveLength(0);
+
+  await showQr(page, "http://localhost:5173/#join=" + "a".repeat(22));
+  await expect(page.getByRole("heading", { name: "Join this shared list?" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /^Join/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Shopping List" })).toBeVisible();
+});

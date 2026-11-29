@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, parsePeso, peso, pesoInput, pickIcon, priceAge, type Item, type Product } from "../data/types";
 import { findSame } from "../data/store";
+import { isBarcode } from "../data/lookup";
+import { joinIdFromLink } from "../data/home";
 import { checkRow, type CatalogRow } from "../data/catalogRows";
 
 export interface ScanResult { code: string; product: Product | null; source: "home" | "catalog" | "db" | null }
@@ -12,6 +14,7 @@ interface Props {
   onManual: () => void;
   admin?: boolean; // the admin's phone: names typed here can also go into the shared catalog
   onCatalog?: (row: CatalogRow) => void;
+  onJoin: (id: string) => void; // a share QR was scanned
 }
 
 const MODE_KEY = "scanMode";
@@ -23,7 +26,7 @@ const savedAsk = (): boolean => { try { return localStorage.getItem(ASK_KEY) ===
 /** Pending = a scan that needs the user: a name for a new product, "you still have some", or a price. */
 type Pending = { r: ScanResult; kind: "name" } | { r: ScanResult; kind: "have"; qty: number } | { r: ScanResult; kind: "price" } | { r: ScanResult; kind: "fix" };
 
-export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog }: Props) {
+export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const stopRef = useRef<(() => void) | null>(null);
   const [cam, setCam] = useState<"starting" | "on" | "error">("starting");
@@ -45,8 +48,8 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog }: Prop
   const [last, setLast] = useState<ScanResult | null>(null); // the last scanned product, so the admin can fix its catalog entry
 
   // The scanner callback outlives renders: read the latest values through refs.
-  const live = useRef({ mode, items, pending, busy, ask, onAdd, resolve });
-  live.current = { mode, items, pending, busy, ask, onAdd, resolve };
+  const live = useRef({ mode, items, pending, busy, ask, onAdd, resolve, onJoin });
+  live.current = { mode, items, pending, busy, ask, onAdd, resolve, onJoin };
 
   const alive = useRef(true);
   const stop = () => { stopRef.current?.(); stopRef.current = null; };
@@ -66,6 +69,11 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog }: Prop
 
   async function onCode(code: string) {
     if (live.current.busy || live.current.pending) return; // one thing at a time
+    if (!isBarcode(code)) { // a QR: only a share link means anything here
+      const id = joinIdFromLink(code);
+      if (id) { navigator.vibrate?.(40); live.current.onJoin(id); }
+      return;
+    }
     setBusy(true);
     const r = await live.current.resolve(code);
     setBusy(false);
@@ -202,6 +210,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog }: Prop
         {from === "catalog" && <p class="meta" role="status">From the Meron Pa? catalog</p>}
         <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> Ask for price on each scan</label>
         <button class="link" onClick={onManual}>No barcode? Add it by hand</button>
+        <p class="hint">Got a share QR from someone at home? Point the camera at it.</p>
         <p class="meta">Product data: <a href="https://github.com/MSFontillas/meron-pa/blob/main/data/README.md" target="_blank" rel="noopener noreferrer">Open Food Facts contributors (ODbL) and Meron Pa?</a></p>
       </div>
     </>

@@ -15,15 +15,17 @@ export const fakeCamera = () => {
   const canvas = document.createElement("canvas");
   canvas.width = 640; canvas.height = 480;
   const ctx = canvas.getContext("2d")!;
-  let code = "";
+  let code = "", qr: boolean[][] | null = null;
   const draw = () => {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 640, 480);
+    if (qr) { const s = Math.floor(400 / qr.length); ctx.fillStyle = "#000"; qr.forEach((r, y) => r.forEach((v, x) => v && ctx.fillRect(120 + x * s, 40 + y * s, s, s))); return; }
     if (!code) return;
     const b = bits(code); ctx.fillStyle = "#000";
     [...b].forEach((v, i) => { if (v === "1") ctx.fillRect(60 + i * 5, 120, 5, 240); });
   };
   setInterval(draw, 50);
   (window as unknown as { __setBarcode: (c: string) => void }).__setBarcode = (c: string) => { code = c; draw(); };
+  (window as unknown as { __setQr: (m: boolean[][] | null) => void }).__setQr = (m) => { qr = m; draw(); };
   navigator.mediaDevices.getUserMedia = async () => {
     const s = canvas.captureStream(20);
     (window as unknown as { __stream: MediaStream }).__stream = s;

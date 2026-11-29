@@ -9,7 +9,7 @@ export function AtHome({ items, sizes, onInc, onDec, onOut, onDelete, onEdit, on
     <>
       {onCheck && <button class="big home-check" onClick={onCheck}>Check stock before shopping</button>}
       <p class="count">{home.length} {home.length === 1 ? "item" : "items"} at home</p>
-      {home.length === 0 && <div class="empty"><b>Nothing here yet</b>Scan something, or add it by hand.</div>}
+      {home.length === 0 && <div class="empty"><b>Nothing here yet</b>Scan something, or add it by hand. Got a share QR from someone at home? Point the Scan camera at it.</div>}
       {CATS.filter((c) => home.some((i) => i.cat === c)).map((c) => (
         <>
           <div class="group-h">{c}</div>

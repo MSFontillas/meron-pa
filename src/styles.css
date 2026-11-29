@@ -133,11 +133,11 @@ p { margin: 0 }
 .sc-out { background: var(--tomato); color: var(--on-tomato) }
 .sc-low { background: var(--butter-soft, #FFF1C9); color: #3A2A00; border-color: var(--butter) !important }
 .sc-ok { background: var(--leaf); color: var(--on-leaf) }
-.home-check { margin-bottom: 4px }
+.home-check { display: block; width: 100%; margin-bottom: 4px; padding: 16px 20px; min-height: 56px }
 .check-row { display: flex; gap: 6px; align-items: stretch }
 .check-row .check { flex: 1; min-width: 0; width: auto }
 .rm { flex: 0 0 44px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 18px; font-size: 20px }
-.empty .big { justify-self: center; margin-top: 8px }
+.empty .big { justify-self: center; margin-top: 8px; padding: 14px 28px }
 .item-name::after { content: ""; position: absolute; inset: -6px -4px } /* the whole name+size area is the tap target */
 .top h1 { min-width: 0; overflow-wrap: break-word }
 .theme-btn, .top-btn { flex-shrink: 0 }

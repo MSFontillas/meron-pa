@@ -18,7 +18,7 @@ export function ShareSheet({ link, onClose, onNewList, onBack }: { link: string;
       <div class="sheet">
         <h2 id="share-h">Share this list</h2>
         <p class="hint">Anyone with this link can see and change your list, like a spare house key. Share it only with people at home. No sign-up needed.</p>
-        <p class="hint">Keep this link (send it to yourself). If your phone ever clears this app's data, opening the link brings your list back. Adding the app to your home screen helps your phone keep it.</p>
+        <p class="hint">Keep this link (send it to yourself). If your phone ever clears this app's data, opening the link brings your list back. Others can scan the QR code in this app's Scan tab, or with their phone camera. Adding the app to your home screen helps your phone keep it.</p>
         <div class="qr" aria-label="QR code of the share link" dangerouslySetInnerHTML={{ __html: svg }} />
         <p class="share-link">{link}</p>
         <div class="two">

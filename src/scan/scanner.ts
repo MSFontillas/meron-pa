@@ -4,7 +4,7 @@ import wasmUrl from "zxing-wasm/reader/zxing_reader.wasm?url";
 // Serve the WebAssembly decoder from our own site (works offline, no third-party CDN).
 prepareZXingModule({ overrides: { locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? wasmUrl : prefix + path) } });
 
-const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"] as const;
+const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "qr_code"] as const;
 type Detector = { detect(src: ImageBitmapSource): Promise<{ rawValue: string }[]> };
 
 async function makeDetector(): Promise<Detector> {

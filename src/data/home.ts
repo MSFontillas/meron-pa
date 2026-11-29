@@ -48,6 +48,11 @@ export function shareLink(id: string, loc: { origin: string; pathname: string } 
   return `${loc.origin}${loc.pathname}#join=${id}`;
 }
 
+/** The home id inside a scanned share link, or null for any other text. */
+export function joinIdFromLink(text: string): string | null {
+  try { return joinIdFromHash(new URL(text).hash); } catch { return null; }
+}
+
 export function joinIdFromHash(hash: string): string | null {
   const m = /^#join=([A-Za-z0-9_-]+)$/.exec(hash);
   return m && isHomeId(m[1]) ? m[1] : null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newHomeId, isHomeId, shareLink, joinIdFromHash, getHomeId, setHomeId, getPrevHomeId } from "./home";
+import { newHomeId, isHomeId, shareLink, joinIdFromHash, joinIdFromLink, getHomeId, setHomeId, getPrevHomeId } from "./home";
 
 const mem = (): Storage => {
   const m = new Map<string, string>();
@@ -35,5 +35,15 @@ describe("home ids and links", () => {
     expect(joinIdFromHash("#join=short")).toBeNull();
     expect(joinIdFromHash("#join=../../etc")).toBeNull();
     expect(joinIdFromHash("")).toBeNull();
+  });
+});
+
+describe("joinIdFromLink", () => {
+  it("reads a share link, ignores everything else", () => {
+    const id = newHomeId();
+    expect(joinIdFromLink(shareLink(id, { origin: "https://x.github.io", pathname: "/meron-pa/" }))).toBe(id);
+    expect(joinIdFromLink("https://x.github.io/#join=short")).toBeNull();
+    expect(joinIdFromLink("hello")).toBeNull();
+    expect(joinIdFromLink("https://example.com/?id=4800016644801")).toBeNull();
   });
 });
