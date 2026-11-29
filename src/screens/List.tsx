@@ -1,9 +1,9 @@
 import { CATS, catClass, lineCost, peso, priceAge, toBuy as buyCount, type Item } from "../data/types";
 import { Swipe } from "./Swipe";
 
-interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onPutAway: (b: Item[]) => void }
+interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onPutAway: (b: Item[]) => void }
 
-export function List({ items, sizes, onRemove, onTick, onPutAway, onCheck }: Props) {
+export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck }: Props) {
   const list = items.filter((i) => i.onList);
   const toBuy = list.filter((i) => !i.inBasket), got = list.filter((i) => i.inBasket), n = got.length;
   // Prices are last-paid and optional: say how old they are when stale, and what the total leaves out.
@@ -14,10 +14,14 @@ export function List({ items, sizes, onRemove, onTick, onPutAway, onCheck }: Pro
   };
   const sum = (xs: Item[]) => xs.reduce((s, i) => s + lineCost(i), 0);
   const unpriced = toBuy.filter((i) => !i.price).length;
+  // The box ticks the item into the basket; the rest of the row opens the editor.
   const row = (i: Item) => (
-    <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class="check-row"><button class="check" role="checkbox" aria-checked={i.inBasket} data-item={i.name} onClick={() => onTick(i, !i.inBasket)}>
-      <span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span><span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], priceText(i)].filter(Boolean).join(" · ")}</small></span>
-    </button><button class="rm" aria-label={`Remove ${i.name} from the list`} onClick={() => onRemove(i)}>✕</button></div></Swipe>
+    <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
+      <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => onTick(i, !i.inBasket)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
+      <button class="check" data-edit={i.name} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}>
+        <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], priceText(i)].filter(Boolean).join(" · ")}</small></span>
+      </button>
+    </div></Swipe>
   );
   return (
     <>

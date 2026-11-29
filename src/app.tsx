@@ -28,6 +28,7 @@ export function App() {
   const sizes = useMemo(() => Object.fromEntries(Object.entries(products ?? {}).filter(([, p]) => p.size).map(([c, p]) => [c, p.size])), [products]);
   const [tab, setTab] = useState<Tab>("home");
   const [edit, setEdit] = useState<Item | "new" | null>(null);
+  const [editInList, setEditInList] = useState(false); // opened from the shopping list: buy count, not at-home count
   const [sharing, setSharing] = useState(false);
   const [joinId, setJoinId] = useState<string | null>(() => joinIdFromHash(location.hash));
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
@@ -130,7 +131,7 @@ export function App() {
       if (v.qty > 0) store.addToHome(home, list, t, fail, v.qty);
       else store.addToList(home, list, t, fail);
       say(`${v.name.trim()} added`);
-    } else if (edit) { store.editItem(home, edit, { ...v, price }, fail); say("Saved"); }
+    } else if (edit) { editInList ? store.editListItem(home, edit, { ...v, price }, fail) : store.editItem(home, edit, { ...v, price }, fail); say("Saved"); }
     setEdit(null);
   };
 
@@ -162,10 +163,10 @@ export function App() {
               onDec={(i) => { if (i.qty <= 1) say(`${i.name} added to your list`); store.changeQty(home, i, -1, fail); }}
               onOut={(i) => { store.ranOut(home, i, fail); undoable(i, `${i.name} ran out, added to your list`); }}
               onDelete={(i) => { store.removeItem(home, i, fail); undoable(i, `${i.name} deleted`); }}
-              onEdit={(i) => setEdit(i)} onAdd={() => setEdit("new")} onCheck={() => setChecking(true)} />
+              onEdit={(i) => { setEditInList(false); setEdit(i); }} onAdd={() => setEdit("new")} onCheck={() => setChecking(true)} />
           : tab === "scan" ? <Scan items={list} resolve={resolve} onAdd={onScanAdd} onManual={() => setEdit("new")} admin={!!token} onCatalog={toCatalog}
             onJoin={(id) => (id === home ? say("That's already your list") : setJoinId(id))} />
-          : <List items={list} sizes={sizes} onCheck={() => setChecking(true)}
+          : <List items={list} sizes={sizes} onEdit={(i) => { setEditInList(true); setEdit(i); }} onCheck={() => setChecking(true)}
               onRemove={(i) => { store.removeFromList(home, i, fail); undoable(i, `${i.name} removed from your list`); }}
               onTick={(i, v) => store.setInBasket(home, i, v, fail)}
               onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`); }} />}
@@ -175,8 +176,8 @@ export function App() {
         <button class="tab scan" aria-current={tab === "scan" ? "page" : undefined} onClick={() => setTab("scan")}><span class="ic" aria-hidden="true">▥</span>Scan</button>
         <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic" aria-hidden="true">🛒</span>List{toBuy > 0 && <span class="dot">{toBuy}</span>}</button>
       </nav>
-      {edit && <EditSheet item={edit === "new" ? null : edit} onSave={saveEdit} onClose={() => setEdit(null)}
-        onRemove={edit === "new" ? undefined : () => { store.removeItem(home, edit, fail); setEdit(null); say("Removed"); }} />}
+      {edit && <EditSheet item={edit === "new" ? null : edit} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
+        onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); say("Removed"); } setEdit(null); }} />}
       {adminOpen && <Lazy load={() => import("./screens/AdminSheet").then((m) => m.AdminSheet)} connected={!!token} waiting={waiting}
         onConnect={(t) => { setToken(t); setTok(t); }} onSend={send}
         onSignOut={() => { setToken(null); setTok(null); }} onClose={closeAdmin} />}

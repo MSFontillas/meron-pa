@@ -67,6 +67,7 @@ function toItem(id: string, d: Record<string, unknown>): Item | null {
     onList: d.onList === true, inBasket: d.inBasket === true,
     barcode: typeof d.barcode === "string" ? d.barcode : undefined,
     want: typeof d.want === "number" && d.want > 0 ? d.want : undefined,
+    buy: typeof d.buy === "number" && d.buy > 0 ? d.buy : undefined,
     ...priceOf(d),
   };
 }
@@ -89,7 +90,7 @@ export function findSame(items: Item[], name: string, barcode?: string): Item | 
   return items.find((i) => (barcode && i.barcode === barcode) || i.name.toLowerCase() === n);
 }
 
-export interface NewThing { name: string; icon?: string; cat: Cat; unit?: string; barcode?: string; want?: number; price?: number; priceAt?: number }
+export interface NewThing { name: string; icon?: string; cat: Cat; unit?: string; barcode?: string; want?: number; buy?: number; price?: number; priceAt?: number }
 
 /** The fields that record a price: its time is the server's now, or a given time when copying/undoing. */
 const priceFields = (price?: number, at?: number) => (price ? { price: Math.min(LIMITS.price, Math.round(price)), priceAt: at ? Timestamp.fromMillis(at) : serverTimestamp() } : {});
@@ -101,6 +102,7 @@ function newDoc(t: NewThing, qty: number, onList: boolean) {
   };
   if (t.barcode) data.barcode = t.barcode;
   if (t.want) data.want = Math.min(LIMITS.qty, Math.round(t.want));
+  if (t.buy) data.buy = Math.min(LIMITS.qty, Math.round(t.buy));
   Object.assign(data, priceFields(t.price, t.priceAt));
   return data;
 }
@@ -136,8 +138,8 @@ export function setInBasket(home: string, item: Item, inBasket: boolean, fail: F
 
 export function putAway(home: string, basket: Item[], fail: Fail): void {
   const b = writeBatch(db);
-  // Bought up to the usual amount when there is one; otherwise one more.
-  for (const it of basket) b.update(itemRef(home, it.id), { onList: false, inBasket: false, qty: it.want ? Math.max(it.want, it.qty) : increment(1), ...stamp() });
+  // Bought what the list said (buy); else up to the usual amount when there is one; otherwise one more.
+  for (const it of basket) b.update(itemRef(home, it.id), { onList: false, inBasket: false, qty: it.buy ? increment(it.buy) : it.want ? Math.max(it.want, it.qty) : increment(1), ...(it.buy ? { buy: deleteField() } : {}), ...stamp() });
   b.commit().catch(fail);
 }
 
@@ -155,6 +157,16 @@ export function editItem(home: string, item: Item, ch: { name: string; cat: Cat;
   }).catch(fail);
 }
 
+/** List editor: what to buy, the price, and the name or kind. Blank buy = back to automatic. */
+export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; price: number | null }, fail: Fail): void {
+  const buy = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.buy || 0)));
+  updateDoc(itemRef(home, item.id), {
+    ...(buy ? { buy } : item.buy ? { buy: deleteField() } : {}),
+    ...(ch.price === null ? (item.price ? { price: deleteField(), priceAt: deleteField() } : {}) : ch.price !== item.price ? priceFields(ch.price) : {}),
+    name: cleanName(ch.name) || item.name, cat: ch.cat, icon: pickIcon(ch.name, ch.cat), ...stamp(),
+  }).catch(fail);
+}
+
 /** Writes an item back exactly as it was (Undo). */
 export function restore(home: string, it: Item, fail: Fail): void {
   const data: Record<string, unknown> = {
@@ -163,6 +175,7 @@ export function restore(home: string, it: Item, fail: Fail): void {
   };
   if (it.barcode) data.barcode = it.barcode;
   if (it.want) data.want = it.want;
+  if (it.buy) data.buy = it.buy;
   Object.assign(data, priceFields(it.price, it.priceAt));
   setDoc(itemRef(home, it.id), data).catch(fail);
 }
@@ -187,7 +200,7 @@ export async function copyItems(toHome: string, items: Item[]): Promise<void> {
   for (let i = 0; i < items.length; i += 400) { // Firestore allows at most 500 writes per batch
     const b = writeBatch(db);
     for (const it of items.slice(i, i + 400)) {
-      b.set(doc(itemsCol(toHome)), newDoc({ name: it.name, icon: it.icon, cat: it.cat, unit: it.unit, barcode: it.barcode, want: it.want, price: it.price, priceAt: it.priceAt }, it.qty, it.onList));
+      b.set(doc(itemsCol(toHome)), newDoc({ name: it.name, icon: it.icon, cat: it.cat, unit: it.unit, barcode: it.barcode, want: it.want, buy: it.buy, price: it.price, priceAt: it.priceAt }, it.qty, it.onList));
     }
     commits.push(b.commit());
   }

@@ -36,7 +36,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
     onDec={(i) => change(i.id, i.qty <= 1 ? { qty: 0, onList: true } : { qty: i.qty - 1 })}
     onOut={(i) => { change(i.id, { qty: 0, onList: true, inBasket: false }); at(1, i.id === "r"); }}
     onDelete={(i) => { drop(i); at(2, i.id === "e"); }} />;
-  const list = <List items={items} sizes={{}}
+  const list = <List items={items} sizes={{}} onEdit={() => {}}
     onTick={(i, v) => { change(i.id, { inBasket: v }); at(4, i.id === "t" && v); }}
     onRemove={(i) => (i.qty > 0 ? change(i.id, { onList: false, inBasket: false }) : drop(i))}
     onPutAway={(b) => { b.forEach((i) => change(i.id, { onList: false, inBasket: false, qty: i.qty + 1 })); at(5, true); }} />;

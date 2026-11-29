@@ -48,7 +48,7 @@ test("add, count, run out, shop with undo, put away", async ({ page }) => {
   await nav(page, "List").click();
   await expect(page.getByText("2 to buy")).toBeVisible();
   await expect(page.getByPlaceholder("Add an item…")).toHaveCount(0);
-  const row = (n: string) => page.locator(`.check[data-item="${n}"]`);
+  const row = (n: string) => page.locator(`.tick[data-item="${n}"]`);
   await row("Shampoo sachets").click();
   await row("Kangkong").click();
   await expect(page.getByRole("button", { name: "Put 2 items away" })).toBeVisible();
@@ -150,7 +150,7 @@ test("share link: a second phone joins and both see changes", async ({ browser }
 
   await swipe(b, card(b, "Rice, 5 kg"), "right");
   await nav(a, "List").click();
-  await expect(a.locator('.check[data-item="Rice, 5 kg"]')).toBeVisible();
+  await expect(a.locator('.tick[data-item="Rice, 5 kg"]')).toBeVisible();
 });
 
 test("keeps working offline", async ({ page, context }) => {
@@ -226,8 +226,8 @@ test("List: swipe right removes, Undo puts it back", async ({ page }) => {
   await addByHand(page, "Bleach", 1);
   await swipe(page, card(page, "Bleach"), "right");
   await nav(page, "List").click();
-  const row = page.locator('.check[data-item="Bleach"]');
-  await swipe(page, row, "right");
+  const row = page.locator('.tick[data-item="Bleach"]');
+  await swipe(page, page.locator('.check-row', { has: row }), "right");
   await expect(row).toHaveCount(0);
   await expect(page.getByRole("checkbox")).toHaveCount(0); // the swipe did not tick it
   await page.getByRole("button", { name: "Undo" }).click();
@@ -252,7 +252,7 @@ test("practice demo on first open: every step, nothing saved, not shown again", 
   await demo.getByRole("button", { name: "Undo" }).click();
   await expect(row("Eggs")).toBeVisible();
   await expect(demo).toContainText("tap Toyo to put it in your basket");
-  await demo.locator('.check[data-item="Toyo"]').click();
+  await demo.locator('.tick[data-item="Toyo"]').click();
   await demo.getByRole("button", { name: "Put 1 item away" }).click();
   await demo.getByRole("button", { name: "Start using Meron Pa?" }).click();
   await expect(demo).toHaveCount(0);
@@ -293,9 +293,9 @@ test("stock check before shopping: out, low, below usual, back, list says how ma
   await sc.getByRole("button", { name: "Go to my list" }).click();
 
   await expect(page.getByText("2 to buy")).toBeVisible();
-  await expect(page.locator('.check[data-item="Eggs"]')).toContainText("Buy 7");
-  await expect(page.locator('.check[data-item="Toyo"]')).toHaveCount(0);
-  await page.locator('.check[data-item="Eggs"]').click();
+  await expect(page.locator('.check[data-edit="Eggs"]')).toContainText("Buy 7");
+  await expect(page.locator('.tick[data-item="Toyo"]')).toHaveCount(0);
+  await page.locator('.tick[data-item="Eggs"]').click();
   await page.getByRole("button", { name: "Put 1 item away" }).click();
   await nav(page, "At Home").click();
   await expect(card(page, "Eggs").locator("output")).toHaveText("12"); // filled up to the usual amount
@@ -418,7 +418,7 @@ test("optional prices: tick box, price card, list total, edit sheet, undo", asyn
   await expect(page.getByText("Purefoods Corned Beef added to your list · ₱45.50")).toBeVisible();
 
   await nav(page, "List").click();
-  await expect(page.locator('.check[data-item="Purefoods Corned Beef"]')).toContainText("₱45.50");
+  await expect(page.locator('.check[data-edit="Purefoods Corned Beef"]')).toContainText("₱45.50");
   await expect(page.getByText("About ₱45.50 for 1 item")).toBeVisible();
 
   await nav(page, "At Home").click();
@@ -497,4 +497,35 @@ test("scan: a share QR opens the join question; other QR codes do nothing", asyn
   await expect(page.getByRole("heading", { name: "Join this shared list?" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /^Join/ }).first().click();
   await expect(page.getByRole("heading", { name: "Shopping List" })).toBeVisible();
+});
+
+test("list: tap the text to edit how many to buy and the price; the box ticks; no ✕ button", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Eggs", 1);
+  await swipe(page, card(page, "Eggs"), "right"); // runs out: onto the list
+  await nav(page, "List").click();
+  await expect(page.getByRole("button", { name: /^Remove .* from the list$/ })).toHaveCount(0);
+
+  await page.locator('.check[data-edit="Eggs"]').click();
+  await expect(page.getByRole("checkbox", { name: "Eggs", checked: false })).toBeVisible(); // not ticked by opening
+  await page.getByLabel("How many to buy").fill("6");
+  await page.getByLabel("Price (₱, optional)").fill("12");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator('.check[data-edit="Eggs"]')).toContainText("Buy 6 · ₱12 each · ₱72");
+  await expect(page.getByText("About ₱72 for 1 item")).toBeVisible();
+
+  await page.locator('.tick[data-item="Eggs"]').click(); // the box ticks, no editor
+  await expect(page.getByRole("button", { name: "Put 1 item away" })).toBeVisible();
+  await page.getByRole("button", { name: "Put 1 item away" }).click();
+  await nav(page, "At Home").click();
+  await expect(card(page, "Eggs").locator("output")).toHaveText("6"); // bought 6; 0 + 6
+
+  await page.getByRole("button", { name: "Check stock before shopping" }).click();
+  await page.getByRole("button", { name: /^Kaunti na/ }).click(); // low: on the list, count kept
+  await page.getByRole("button", { name: "Go to my list" }).click();
+  await page.locator('.check[data-edit="Eggs"]').click();
+  await page.getByRole("button", { name: "Remove from list" }).click();
+  await expect(page.locator('.tick[data-item="Eggs"]')).toHaveCount(0);
+  await nav(page, "At Home").click();
+  await expect(card(page, "Eggs")).toBeVisible(); // still at home
 });

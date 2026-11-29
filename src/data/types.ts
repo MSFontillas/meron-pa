@@ -18,6 +18,8 @@ export interface Item {
   barcode?: string;
   /** How many the household usually keeps; the list then says how many to buy. */
   want?: number;
+  /** How many to buy this trip, set from the list; wins over the usual amount until put away. */
+  buy?: number;
   /** Last price paid, in centavos (whole numbers avoid rounding errors), and when it was entered (ms). */
   price?: number;
   priceAt?: number;
@@ -34,7 +36,7 @@ export interface Product {
 export const LIMITS = { name: 40, unit: 12, icon: 8, size: 30, qty: 999, price: 9_999_999 } as const;
 
 /** How many to buy: up to the usual amount, at least 1. 0 = no usual amount set. */
-export const toBuy = (it: Pick<Item, "qty" | "want">) => (it.want ? Math.max(it.want - it.qty, 1) : 0);
+export const toBuy = (it: Pick<Item, "qty" | "want" | "buy">) => it.buy ?? (it.want ? Math.max(it.want - it.qty, 1) : 0);
 
 export function cleanName(s: string): string {
   return s.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
@@ -122,4 +124,4 @@ export function priceAge(at: number, now = Date.now()): string {
 }
 
 /** What one list line is expected to cost: price x how many to buy (at least 1). */
-export const lineCost = (it: Pick<Item, "price" | "qty" | "want">) => (it.price ? it.price * (toBuy(it) || 1) : 0);
+export const lineCost = (it: Pick<Item, "price" | "qty" | "want" | "buy">) => (it.price ? it.price * (toBuy(it) || 1) : 0);

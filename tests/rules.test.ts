@@ -46,6 +46,13 @@ describe("firestore rules", () => {
     await assertFails(setDoc(ref, item({ barcode: "abc" })));
     await assertFails(setDoc(ref, item({ updatedAt: new Date(0) })));
   });
+  it("allows an optional how-many-to-buy (buy) of 1-999 only", async () => {
+    const db = env.authenticatedContext("u1").firestore();
+    await assertSucceeds(setDoc(doc(db, "homes", HOME, "items", "b1"), item({ buy: 6 })));
+    for (const [id, v] of [["b2", 0], ["b3", 1000], ["b4", 1.5], ["b5", "6"]] as const)
+      await assertFails(setDoc(doc(db, "homes", HOME, "items", id), item({ buy: v })));
+  });
+
   it("allows an optional usual amount (want) of 0-999 only", async () => {
     const db = env.authenticatedContext("u1").firestore();
     await assertSucceeds(setDoc(doc(db, "homes", HOME, "items", "w1"), item({ want: 12 })));

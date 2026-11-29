@@ -53,10 +53,11 @@ p { margin: 0 }
 .big { border: 0; background: var(--leaf); color: var(--on-leaf); border-radius: 16px; padding: 12px 18px; font-weight: 700; font-size: 1.125rem; min-height: 48px }
 .big.outline { border: 2px solid var(--leaf); background: var(--surface); color: var(--leaf) }
 .big.danger { background: none; border: 2px solid var(--tomato); color: var(--tomato) }
-.check { display: grid; grid-template-columns: 44px 36px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px; text-align: left; width: 100%; font-size: 1.1875rem; font-weight: 700 }
+.check { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; background: none; border: 0; padding: 0; min-height: 44px; text-align: left; font-size: 1.1875rem; font-weight: 700; color: inherit }
+.tick { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0 }
 .box { width: 40px; height: 40px; border-radius: 12px; border: 3px solid var(--leaf); display: grid; place-items: center; color: var(--on-leaf); font-size: 1.5rem; background: var(--surface) }
-.check[aria-checked="true"] .box { background: var(--leaf) }
-.check[aria-checked="true"] .lbl { text-decoration: line-through; color: var(--muted) }
+.tick[aria-checked="true"] .box { background: var(--leaf) }
+.got .lbl { text-decoration: line-through; color: var(--muted) }
 .check .emoji { font-size: 26px }
 .basket { display: grid; gap: 8px; background: var(--leaf-soft); border-radius: 20px; padding: 12px; margin-top: 8px }
 .hint { font-size: 0.9375rem; color: var(--muted) }
@@ -134,9 +135,8 @@ p { margin: 0 }
 .sc-low { background: var(--butter-soft, #FFF1C9); color: #3A2A00; border-color: var(--butter) !important }
 .sc-ok { background: var(--leaf); color: var(--on-leaf) }
 .home-check { display: block; width: 100%; margin-bottom: 4px; padding: 16px 20px; min-height: 56px }
-.check-row { display: flex; gap: 6px; align-items: stretch }
-.check-row .check { flex: 1; min-width: 0; width: auto }
-.rm { flex: 0 0 44px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 18px; font-size: 20px }
+.check-row { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px }
+.check-row .check { flex: 1; min-width: 0 }
 .empty .big { justify-self: center; margin-top: 8px; padding: 14px 28px }
 .item-name::after { content: ""; position: absolute; inset: -6px -4px } /* the whole name+size area is the tap target */
 .top h1 { min-width: 0; overflow-wrap: break-word }
