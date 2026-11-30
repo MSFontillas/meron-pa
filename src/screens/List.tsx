@@ -18,8 +18,8 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
   const row = (i: Item) => (
     <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
       <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => onTick(i, !i.inBasket)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
-      <button class="check" data-edit={i.name} aria-label={`Edit ${i.name}`} onClick={() => onEdit(i)}>
-        <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], priceText(i)].filter(Boolean).join(" · ")}</small></span>
+      <button class="check" data-edit={i.name} onClick={() => onEdit(i)}>
+        <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], priceText(i)].filter(Boolean).join(" · ")}</small><span class="vh">, tap to edit</span></span>
       </button>
     </div></Swipe>
   );

@@ -22,9 +22,12 @@
     "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@firebase/rules-unit-testing": "6.0.0",
+    "@guidepup/virtual-screen-reader": "^0.33.0",
     "@playwright/test": "1.65.1",
     "@preact/preset-vite": "2.10.6",
+    "esbuild": "^0.28.2",
     "firebase-tools": "15.37.0",
     "typescript": "7.0.2",
     "vite": "8.3.8",

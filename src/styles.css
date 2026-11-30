@@ -2,7 +2,7 @@
   --bg: #FBF5E9; --surface: #FFFDF8; --ink: #2B2420; --muted: #685D53; --line: #EADFCC;
   --leaf: #237A41; --on-leaf: #FFFFFF; --leaf-soft: #E5EFD9;
   --t-food: #FFF1C9; --t-laundry: #DCEBFA; --t-bathroom: #D9F1E6; --t-cleaning: #E8E0F7; --t-baby: #FADDE6; --t-other: #EFE9DD;
-  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #8F8274; --butter: #E9B52A; --cam: #18201A; --cam-ink: #F2F6F2;
+  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #8F8274; --butter: #E9B52A; --focus: #2B2420; --cam: #18201A; --cam-ink: #F2F6F2;
   --shadow: 0 10px 30px rgba(43, 36, 32, .14);
   --f-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -10,12 +10,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #1B1426; --surface: #261C35; --ink: #F0EAF7; --muted: #B6AAC8; --line: #3B2F50;
-  --leaf: #6BCB89; --on-leaf: #10201A; --leaf-soft: #2F2546; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #7A6E8C; --cam: #110C19;
+  --leaf: #6BCB89; --on-leaf: #10201A; --leaf-soft: #2F2546; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #7A6E8C; --focus: #E9B52A; --cam: #110C19;
   --t-food: #4A3B12; --t-laundry: #1F3550; --t-bathroom: #1B4036; --t-cleaning: #3B2F5C; --t-baby: #54263A; --t-other: #3A3148;
   --shadow: 0 10px 30px rgba(0,0,0,.45); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #1B1426; --surface: #261C35; --ink: #F0EAF7; --muted: #B6AAC8; --line: #3B2F50;
-  --leaf: #6BCB89; --on-leaf: #10201A; --leaf-soft: #2F2546; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #7A6E8C; --cam: #110C19;
+  --leaf: #6BCB89; --on-leaf: #10201A; --leaf-soft: #2F2546; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #7A6E8C; --focus: #E9B52A; --cam: #110C19;
   --t-food: #4A3B12; --t-laundry: #1F3550; --t-bathroom: #1B4036; --t-cleaning: #3B2F5C; --t-baby: #54263A; --t-other: #3A3148;
   --shadow: 0 10px 30px rgba(0,0,0,.45); color-scheme: dark }
 * { box-sizing: border-box }
@@ -24,14 +24,14 @@ html, body { height: 100%; margin: 0 }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.45; -webkit-tap-highlight-color: transparent }
 button, input, select { font: inherit; color: inherit }
 button { cursor: pointer }
-:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; line-height: 1.15 }
 p { margin: 0 }
 
 .app { height: 100%; height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding-top: env(safe-area-inset-top, 0px) }
 .top { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px max(18px, env(safe-area-inset-left, 0px)) 6px max(18px, env(safe-area-inset-right, 0px)) }
 .top h1 { font-size: clamp(1.4rem, 6.5vw, 1.75rem) }
-.top-btn { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 0.9375rem }
+.top-btn { border: 2px solid var(--field-line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 0.9375rem }
 .view { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px max(18px, env(safe-area-inset-right, 0px)) 24px max(18px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; grid-auto-rows: max-content; gap: 8px }
 .count { font-size: 0.9375rem; color: var(--muted) }
 .group-h { font-size: 0.875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 6px }
@@ -96,7 +96,7 @@ p { margin: 0 }
 .center { min-height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; gap: 12px; align-content: center }
 .size { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted) }
 .top-row { display: flex; gap: 8px; align-items: center }
-.theme-btn { border: 2px solid var(--line); background: var(--surface); border-radius: 50%; width: 44px; height: 44px; font-size: 18px; line-height: 1 }
+.theme-btn { border: 2px solid var(--field-line); background: var(--surface); border-radius: 50%; width: 44px; height: 44px; font-size: 18px; line-height: 1 }
 .swipe { position: relative; border-radius: 18px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .swipe-row { position: relative; transition: transform .2s ease }
 .swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; font-weight: 700; color: #fff; border-radius: 18px }
@@ -106,7 +106,7 @@ p { margin: 0 }
 .toast-undo { border: 0; background: var(--leaf); color: var(--on-leaf); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 1rem; min-height: 40px; flex-shrink: 0 }
 .tut { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding-top: env(safe-area-inset-top, 0px) }
 .tut-hint { margin: 4px 18px 0; background: var(--leaf); color: var(--on-leaf); border-radius: 18px; padding: 12px 16px; font-weight: 700; font-size: 1.125rem; display: grid; gap: 2px }
-.tut-hint small { font-weight: 400; font-size: 0.8125rem; opacity: .85 }
+.tut-hint small { font-weight: 400; font-size: 0.875rem }
 .tut-end { flex: 1; display: grid; align-content: center; gap: 14px; padding: 24px; text-align: center }
 .tut-end span { font-size: 56px }
 .tut-end h2 { font-family: var(--f-display); font-size: 1.75rem; margin: 0 }
@@ -154,3 +154,4 @@ p { margin: 0 }
 .total { margin: 0; font-weight: 700; font-size: 1.1rem; background: var(--leaf-soft); color: var(--ink); border-radius: 14px; padding: 10px 14px }
 .scan-foot.flow { position: static } /* a question card is open: the switches follow it instead of covering its buttons */
 @media (max-width: 380px) { .top-btn { padding: 6px 12px } .top-row { gap: 6px } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }

@@ -92,3 +92,8 @@ The shared product list is `data/products.csv`. The owner can add to it from a p
 3. Scan as usual. Naming a new product also queues it for the catalog (tick boxes on the card). "Fix in catalog" corrects the last scanned product. Rows are committed to `data/products.csv` 30 seconds later, or at once with "Send now" in Admin. Others get them after the catalog build and deploy, about 3–5 minutes.
 
 Revoke the token on GitHub if the phone is lost.
+
+## Checks
+
+- `npm run test:e2e` includes an axe scan (WCAG 2.2 AA) of every screen in light and dark at 360 and 390 px (`e2e/a11y.spec.ts`), a numeric check of control edges and the focus ring (`e2e/contrast.spec.ts`), and a virtual screen reader walk (`e2e/screenreader.spec.ts`, an emulation, not VoiceOver or TalkBack).
+- On a real phone, spend 10 minutes with TalkBack (Android: Settings → Accessibility) or VoiceOver (iPhone: Settings → Accessibility): swipe through At Home, List, a list item's edit sheet, Stock check, Share, and a Scan. Every control should be named, the tick box should say "not checked / checked", and the pop-up messages should be read out.

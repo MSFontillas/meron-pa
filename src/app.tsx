@@ -174,7 +174,7 @@ export function App() {
       <nav class="nav" aria-label="Tabs" {...bg}>
         <button class="tab" aria-current={tab === "home" ? "page" : undefined} onClick={() => setTab("home")}><span class="ic" aria-hidden="true">🏠</span>At Home</button>
         <button class="tab scan" aria-current={tab === "scan" ? "page" : undefined} onClick={() => setTab("scan")}><span class="ic" aria-hidden="true">▥</span>Scan</button>
-        <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic" aria-hidden="true">🛒</span>List{toBuy > 0 && <span class="dot">{toBuy}</span>}</button>
+        <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic" aria-hidden="true">🛒</span>List{toBuy > 0 && <><span class="dot" aria-hidden="true">{toBuy}</span><span class="vh">, {toBuy === 1 ? "1 item" : `${toBuy} items`} to buy</span></>}</button>
       </nav>
       {edit && <EditSheet item={edit === "new" ? null : edit} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
         onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); say("Removed"); } setEdit(null); }} />}
