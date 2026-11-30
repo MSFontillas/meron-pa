@@ -87,6 +87,9 @@ for (const scheme of ["light", "dark"] as const) {
       await page.evaluate(() => (window as any).__setBarcode("4809012090124"));
       await page.getByRole("heading", { name: "Ube jam" }).waitFor({ timeout: 20000 });
       await scan(page, at("scan price card"));
+      await page.getByRole("button", { name: "Skip" }).click();
+      await page.getByRole("group", { name: "Scanned items go to" }).getByRole("button", { name: "Basket" }).click();
+      await scan(page, at("scan basket mode"));
 
       await page.goto("/#join=" + "c".repeat(22));
       await page.getByRole("heading", { name: "Join this shared list?" }).waitFor();

@@ -3,10 +3,10 @@ import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, toBuy a
 import { savedAsk } from "../data/prefs";
 import { Swipe } from "./Swipe";
 
-interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onPutAway: (b: Item[]) => void;
+interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onScanToTick?: () => void; onPutAway: (b: Item[]) => void;
   onBuy?: (i: Item, n: number) => void; onPrice?: (i: Item, centavos: number | null) => void }
 
-export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck, onBuy, onPrice }: Props) {
+export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck, onBuy, onPrice, onScanToTick }: Props) {
   // One price can be edited at a time, right on its row.
   const [pricing, setPricing] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -64,6 +64,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
     <>
       <p class="count">{toBuy.length} to buy</p>
       {sum(toBuy) > 0 && <p class="total" role="status">About {peso(sum(toBuy))} for {toBuy.length - unpriced} {toBuy.length - unpriced === 1 ? "item" : "items"}{unpriced > 0 && ` · ${unpriced} without a price`}</p>}
+      {toBuy.length > 0 && onScanToTick && <button class="big outline" onClick={onScanToTick}>Scan to tick items</button>}
       {toBuy.length
         ? CATS.filter((c) => toBuy.some((i) => i.cat === c)).map((c) => <><div class="group-h">{c}</div>{toBuy.filter((i) => i.cat === c).map(row)}</>)
         : <div class="empty">{n ? <><b>Everything is in your basket</b>Put it away when you get home.</> : <><b>Nothing to buy yet</b>Before shopping, check what you have left.{onCheck && <button class="big" onClick={onCheck}>Check stock</button>}</>}</div>}

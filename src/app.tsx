@@ -10,7 +10,8 @@ import { prefetchDecoder } from "./scan/prefetch";
 import { parsePeso, peso, pickIcon, type Item, type Product } from "./data/types";
 import { AtHome } from "./screens/AtHome";
 import { List } from "./screens/List";
-import { Scan, type ScanResult, type Where } from "./screens/Scan";
+import { Scan, type ScanResult } from "./screens/Scan";
+import { saveScanMode, type Where } from "./data/prefs";
 import { Tutorial, tutorialSeen } from "./screens/Tutorial";
 import { Lazy } from "./screens/Lazy";
 import { EditSheet, JoinSheet, type EditValues } from "./screens/Sheets";
@@ -116,6 +117,19 @@ export function App() {
     if (r.source !== "home") store.saveProduct(home, r.code, { name, cat, icon, size: r.product?.size ?? "" }, fail);
     const t = { name, cat, icon, barcode: r.code, price };
     const prev = store.findSame(list, name, r.code);
+    if (where === "basket") {
+      const onList = list.filter((i) => i.onList), got = onList.filter((i) => i.inBasket).length;
+      if (prev?.onList && prev.inBasket) { if (price) store.setPrice(home, prev, price, fail); say(`${name} is already in your basket`); return; }
+      if (prev?.onList) {
+        store.setInBasket(home, prev, true, fail);
+        if (price) store.setPrice(home, prev, price, fail);
+        say(`${name} ✓ in your basket · ${got + 1} of ${onList.length}`, () => { store.restore(home, prev, fail); setToast(null); });
+      } else {
+        const id = store.addToList(home, list, t, fail, true);
+        say(`${name} wasn't on your list, added to your basket`, () => { if (prev) store.restore(home, prev, fail); else store.removeItem(home, { id }, fail); setToast(null); });
+      }
+      return;
+    }
     const id = where === "home" ? store.addToHome(home, list, t, fail) : store.addToList(home, list, t, fail);
     const back = () => { if (prev) store.restore(home, prev, fail); else store.removeItem(home, { id }, fail); setToast(null); };
     const cost = price ? ` · ${peso(price)}` : "";
@@ -170,6 +184,7 @@ export function App() {
               onRemove={(i) => { store.removeFromList(home, i, fail); undoable(i, `${i.name} removed from your list`); }}
               onTick={(i, v) => store.setInBasket(home, i, v, fail)}
               onBuy={(i, n) => store.setBuy(home, i, n, fail)} onPrice={(i, c) => store.setPrice(home, i, c, fail)}
+              onScanToTick={() => { saveScanMode("basket"); setTab("scan"); }}
               onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`); }} />}
       </main>
       <nav class="nav" aria-label="Tabs" {...bg}>

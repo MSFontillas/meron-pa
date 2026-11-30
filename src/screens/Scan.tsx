@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, parsePeso, peso, pesoInput, pickIcon, priceAge, type Item, type Product } from "../data/types";
 import { findSame } from "../data/store";
-import { savedAsk, saveAsk } from "../data/prefs";
+import { savedAsk, saveAsk, savedScanMode, saveScanMode, type Where } from "../data/prefs";
 import { isBarcode } from "../data/lookup";
 import { joinIdFromLink } from "../data/home";
 import { checkRow, type CatalogRow } from "../data/catalogRows";
 
 export interface ScanResult { code: string; product: Product | null; source: "home" | "catalog" | "db" | null }
-export type Where = "home" | "list";
+export type { Where };
 interface Props {
   items: Item[];
   resolve: (code: string) => Promise<ScanResult>;
@@ -18,9 +18,6 @@ interface Props {
   onJoin: (id: string) => void; // a share QR was scanned
 }
 
-const MODE_KEY = "scanMode";
-const savedMode = (): Where => { try { return localStorage.getItem(MODE_KEY) === "list" ? "list" : "home"; } catch { return "home"; } };
-
 
 /** Pending = a scan that needs the user: a name for a new product, "you still have some", or a price. */
 type Pending = { r: ScanResult; kind: "name" } | { r: ScanResult; kind: "have"; qty: number } | { r: ScanResult; kind: "price" } | { r: ScanResult; kind: "fix" };
@@ -30,7 +27,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   const stopRef = useRef<(() => void) | null>(null);
   const [cam, setCam] = useState<"starting" | "on" | "error">("starting");
   const [err, setErr] = useState("");
-  const [mode, setModeState] = useState<Where>(savedMode);
+  const [mode, setModeState] = useState<Where>(savedScanMode);
   const [pending, setPending] = useState<Pending | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,7 +51,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   const stop = () => { stopRef.current?.(); stopRef.current = null; };
   useEffect(() => { void start(); return () => { alive.current = false; stop(); }; }, []); // camera opens on its own
 
-  const setMode = (m: Where) => { setModeState(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* not remembered */ } };
+  const setMode = (m: Where) => { setModeState(m); saveScanMode(m); };
 
   const setAsk = (v: boolean) => { setAskState(v); saveAsk(v); };
 
@@ -157,7 +154,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             </>
           )}
           {ask && <PriceBox id="pr-new" text={priceText} err={priceErr} onInput={(t) => { setPriceText(t); setPriceErr(false); }} onEnter={() => finish(true)} />}
-          <button class="big" disabled={!name.trim()} onClick={() => finish(true)}>Add to {mode === "home" ? "At Home" : "List"}</button>
+          <button class="big" disabled={!name.trim()} onClick={() => finish(true)}>Add to {mode === "home" ? "At Home" : mode === "list" ? "List" : "basket"}</button>
           <button class="link" onClick={() => finish(false)}>Cancel</button>
         </div>
       )}
@@ -205,6 +202,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
         <div class="mode" role="group" aria-labelledby="mode-h">
           <button aria-pressed={mode === "home"} onClick={() => setMode("home")}><span aria-hidden="true">🏠</span> At Home</button>
           <button aria-pressed={mode === "list"} onClick={() => setMode("list")}><span aria-hidden="true">🛒</span> List</button>
+          <button aria-pressed={mode === "basket"} onClick={() => setMode("basket")}><span aria-hidden="true">🧺</span> Basket</button>
         </div>
         {from === "catalog" && <p class="meta" role="status">From the Meron Pa? catalog</p>}
         <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> Ask for price on each scan</label>

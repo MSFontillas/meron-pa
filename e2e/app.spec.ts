@@ -104,6 +104,38 @@ test("scan: a product only in the catalog is found without asking Open Facts", a
   expect(off).toBe(0);
 });
 
+test("basket mode: scanning ticks list items, unknown ones are added ticked, Undo unticks", async ({ page }) => {
+  await open(page);
+  await nav(page, "Scan").click();
+  await mode(page, "List").click();
+  await show(page, "4801234012342");
+  await expect(page.getByText("Purefoods Corned Beef added to your list")).toBeVisible({ timeout: 20_000 });
+
+  await nav(page, "List").click();
+  await page.getByRole("button", { name: "Scan to tick items" }).click();
+  await expect(mode(page, "Basket")).toHaveAttribute("aria-pressed", "true");
+  await show(page, "4801234012342");
+  await expect(page.getByText(/in your basket · 1 of 1/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await nav(page, "List").click();
+  await expect(page.locator('.tick[data-item="Purefoods Corned Beef"]')).toHaveAttribute("aria-checked", "false");
+
+  await nav(page, "Scan").click();
+  await show(page, "4801234012342");
+  await expect(page.getByText(/in your basket · 1 of 1/)).toBeVisible({ timeout: 20_000 });
+  await show(page, "4801234012342");
+  await expect(page.getByText("Purefoods Corned Beef is already in your basket")).toBeVisible({ timeout: 20_000 });
+
+  await show(page, "4809012090124");
+  await expect(page.getByRole("heading", { name: "New product" })).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("Product name").fill("Ube jam");
+  await page.getByRole("button", { name: "Add to basket" }).click();
+  await expect(page.getByText("Ube jam wasn't on your list, added to your basket")).toBeVisible();
+  await nav(page, "List").click();
+  await expect(page.locator('.tick[data-item="Ube jam"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('.tick[data-item="Purefoods Corned Beef"]')).toHaveAttribute("aria-checked", "true");
+});
+
 test("scan to List warns when you still have some; scan to At Home takes it off the list; Undo", async ({ page }) => {
   await open(page);
   await nav(page, "Scan").click();

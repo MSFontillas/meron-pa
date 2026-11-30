@@ -114,8 +114,8 @@ p { margin: 0 }
 .cam-busy { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; background: rgba(0,0,0,.6); color: #fff; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.9375rem }
 .scan-foot { position: sticky; bottom: 0; margin-top: auto; display: grid; gap: 8px; padding-top: 10px; background: var(--bg) }
 .mode-h { margin: 0; font-size: 0.9375rem; color: var(--muted); font-weight: 700; text-align: center }
-.mode { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 4px; gap: 4px }
-.mode button { border: 0; background: none; border-radius: 14px; min-height: 56px; font-weight: 700; font-size: 1.125rem; color: var(--ink) }
+.mode { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 4px; gap: 4px }
+.mode button { border: 0; background: none; border-radius: 14px; min-height: 56px; font-weight: 700; font-size: 1rem; white-space: nowrap; padding: 0; color: var(--ink) }
 .mode button[aria-pressed="true"] { background: var(--leaf); color: var(--on-leaf) }
 .scan-view { display: flex; flex-direction: column }
 .scan-view .cam { flex-shrink: 0 }

@@ -95,10 +95,10 @@ export interface NewThing { name: string; icon?: string; cat: Cat; unit?: string
 /** The fields that record a price: its time is the server's now, or a given time when copying/undoing. */
 const priceFields = (price?: number, at?: number) => (price ? { price: Math.min(LIMITS.price, Math.round(price)), priceAt: at ? Timestamp.fromMillis(at) : serverTimestamp() } : {});
 
-function newDoc(t: NewThing, qty: number, onList: boolean) {
+function newDoc(t: NewThing, qty: number, onList: boolean, inBasket = false) {
   const data: Record<string, unknown> = {
     name: cleanName(t.name), icon: (t.icon || pickIcon(t.name, t.cat)).slice(0, LIMITS.icon), cat: t.cat,
-    qty, unit: (t.unit || "").slice(0, LIMITS.unit), onList, inBasket: false, ...stamp(),
+    qty, unit: (t.unit || "").slice(0, LIMITS.unit), onList, inBasket, ...stamp(),
   };
   if (t.barcode) data.barcode = t.barcode;
   if (t.want) data.want = Math.min(LIMITS.qty, Math.round(t.want));
@@ -116,10 +116,10 @@ export function addToHome(home: string, items: Item[], t: NewThing, fail: Fail, 
   return ref.id;
 }
 
-export function addToList(home: string, items: Item[], t: NewThing, fail: Fail): string {
+export function addToList(home: string, items: Item[], t: NewThing, fail: Fail, inBasket = false): string {
   const same = findSame(items, t.name, t.barcode);
   const ref = same ? itemRef(home, same.id) : doc(itemsCol(home));
-  (same ? updateDoc(ref, { onList: true, ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, 0, true))).catch(fail);
+  (same ? updateDoc(ref, { onList: true, ...(inBasket && { inBasket }), ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, 0, true, inBasket))).catch(fail);
   return ref.id;
 }
 
