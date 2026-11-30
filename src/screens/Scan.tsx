@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, parsePeso, peso, pesoInput, pickIcon, priceAge, type Item, type Product } from "../data/types";
 import { findSame } from "../data/store";
+import { savedAsk, saveAsk } from "../data/prefs";
 import { isBarcode } from "../data/lookup";
 import { joinIdFromLink } from "../data/home";
 import { checkRow, type CatalogRow } from "../data/catalogRows";
@@ -20,8 +21,6 @@ interface Props {
 const MODE_KEY = "scanMode";
 const savedMode = (): Where => { try { return localStorage.getItem(MODE_KEY) === "list" ? "list" : "home"; } catch { return "home"; } };
 
-const ASK_KEY = "askPrice";
-const savedAsk = (): boolean => { try { return localStorage.getItem(ASK_KEY) === "1"; } catch { return false; } };
 
 /** Pending = a scan that needs the user: a name for a new product, "you still have some", or a price. */
 type Pending = { r: ScanResult; kind: "name" } | { r: ScanResult; kind: "have"; qty: number } | { r: ScanResult; kind: "price" } | { r: ScanResult; kind: "fix" };
@@ -57,7 +56,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
 
   const setMode = (m: Where) => { setModeState(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* not remembered */ } };
 
-  const setAsk = (v: boolean) => { setAskState(v); try { localStorage.setItem(ASK_KEY, v ? "1" : "0"); } catch { /* not remembered */ } };
+  const setAsk = (v: boolean) => { setAskState(v); saveAsk(v); };
 
   /** Asks for a price (pre-filled with the last one) when the tick box is on; otherwise adds at once. */
   function addOrAsk(r: ScanResult, name: string, m: Where) {

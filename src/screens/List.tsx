@@ -1,9 +1,25 @@
-import { CATS, catClass, lineCost, peso, priceAge, toBuy as buyCount, type Item } from "../data/types";
+import { useRef, useState } from "preact/hooks";
+import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, toBuy as buyCount, type Item } from "../data/types";
+import { savedAsk } from "../data/prefs";
 import { Swipe } from "./Swipe";
 
-interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onPutAway: (b: Item[]) => void }
+interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onPutAway: (b: Item[]) => void;
+  onBuy?: (i: Item, n: number) => void; onPrice?: (i: Item, centavos: number | null) => void }
 
-export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck }: Props) {
+export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck, onBuy, onPrice }: Props) {
+  // One price can be edited at a time, right on its row.
+  const [pricing, setPricing] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [bad, setBad] = useState(false);
+  const closed = useRef(false); // Enter, Escape or Skip already closed it: the blur that follows must not save again
+  const close = () => { closed.current = true; setPricing(null); };
+  const openPrice = (i: Item) => { closed.current = false; setPricing(i.id); setText(i.price ? pesoInput(i.price) : ""); setBad(false); };
+  const savePrice = (i: Item) => {
+    const t = text.trim(), p = t === "" ? null : parsePeso(t);
+    if (t !== "" && p === null) { setBad(true); return; }
+    onPrice?.(i, p); close();
+  };
+  const tick = (i: Item) => { onTick(i, !i.inBasket); if (!i.inBasket && onPrice && savedAsk()) openPrice(i); };
   const list = items.filter((i) => i.onList);
   const toBuy = list.filter((i) => !i.inBasket), got = list.filter((i) => i.inBasket), n = got.length;
   // Prices are last-paid and optional: say how old they are when stale, and what the total leaves out.
@@ -14,15 +30,36 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
   };
   const sum = (xs: Item[]) => xs.reduce((s, i) => s + lineCost(i), 0);
   const unpriced = toBuy.filter((i) => !i.price).length;
-  // The box ticks the item into the basket; the rest of the row opens the editor.
-  const row = (i: Item) => (
-    <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
-      <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => onTick(i, !i.inBasket)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
-      <button class="check" data-edit={i.name} onClick={() => onEdit(i)}>
-        <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], priceText(i)].filter(Boolean).join(" · ")}</small><span class="vh">, tap to edit</span></span>
-      </button>
-    </div></Swipe>
-  );
+  // The box ticks the item into the basket; the name opens the full editor; − / + and the ₱ chip change it in place.
+  const row = (i: Item) => {
+    const k = buyCount(i) || 1;
+    return (
+      <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
+        <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
+        <button class="check" data-edit={i.name} onClick={() => onEdit(i)}>
+          <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[!onBuy && buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], !onPrice && priceText(i)].filter(Boolean).join(" · ")}</small><span class="vh">, tap to edit</span></span>
+        </button>
+        {onPrice && (pricing === i.id
+          ? <div class="price-edit">{/* focus on every mount: ticking moves the row into the basket, which remounts it (and blurs the old box, hence the delayed blur check) */}
+              <input value={text} inputMode="decimal" maxLength={10} placeholder="e.g. 45.50" ref={(el) => { if (el && document.activeElement !== el) el.focus(); }} aria-label={`Price of ${i.name} in pesos`}
+                aria-invalid={bad} aria-describedby={bad ? `pe-${i.id}` : undefined}
+                onInput={(e) => { setText((e.target as HTMLInputElement).value); setBad(false); }}
+                onKeyDown={(e) => { if (e.key === "Enter") savePrice(i); if (e.key === "Escape") close(); }}
+                onBlur={() => setTimeout(() => { if (!closed.current && !bad && !document.activeElement?.closest(".price-edit")) savePrice(i); })} />
+              <button class="link" onMouseDown={(e) => e.preventDefault()} onClick={close}>Skip</button>
+              {bad && <small id={`pe-${i.id}`} class="hint" role="alert">Use numbers like 45 or 45.50.</small>}
+            </div>
+          : <button class="chip" onClick={() => openPrice(i)} aria-label={i.price ? `Price of ${i.name}: ${priceText(i)}. Change` : `Add price for ${i.name}`}>{i.price ? priceText(i) : "Add price"}</button>)}
+        {onBuy && (
+          <div class="stepper" role="group" aria-label={`How many ${i.name} to buy`}>
+            <button onClick={() => onBuy(i, k - 1)} disabled={k <= 1} aria-label={`One less ${i.name}`}>−</button>
+            <output aria-live="polite">{k}</output>
+            <button onClick={() => onBuy(i, k + 1)} aria-label={`One more ${i.name}`}>+</button>
+          </div>
+        )}
+      </div></Swipe>
+    );
+  };
   return (
     <>
       <p class="count">{toBuy.length} to buy</p>

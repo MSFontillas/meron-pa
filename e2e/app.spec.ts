@@ -3,6 +3,7 @@ import { fakeCamera } from "./fakeCamera";
 
 const nav = (p: Page, name: string) => p.getByRole("navigation").getByRole("button", { name });
 const card = (p: Page, name: string) => p.locator(`.item[data-item="${name}"]`);
+const listRow = (p: Page, name: string) => p.locator(".check-row", { has: p.locator(`.tick[data-item="${name}"]`) });
 
 const seen = (p: Page) => p.addInitScript(() => { try { localStorage.setItem("tutorialSeen", "1"); } catch { /* ignore */ } });
 
@@ -293,7 +294,7 @@ test("stock check before shopping: out, low, below usual, back, list says how ma
   await sc.getByRole("button", { name: "Go to my list" }).click();
 
   await expect(page.getByText("2 to buy")).toBeVisible();
-  await expect(page.locator('.check[data-edit="Eggs"]')).toContainText("Buy 7");
+  await expect(listRow(page, "Eggs").locator("output")).toHaveText("7");
   await expect(page.locator('.tick[data-item="Toyo"]')).toHaveCount(0);
   await page.locator('.tick[data-item="Eggs"]').click();
   await page.getByRole("button", { name: "Put 1 item away" }).click();
@@ -418,7 +419,7 @@ test("optional prices: tick box, price card, list total, edit sheet, undo", asyn
   await expect(page.getByText("Purefoods Corned Beef added to your list · ₱45.50")).toBeVisible();
 
   await nav(page, "List").click();
-  await expect(page.locator('.check[data-edit="Purefoods Corned Beef"]')).toContainText("₱45.50");
+  await expect(listRow(page, "Purefoods Corned Beef").locator(".chip")).toContainText("₱45.50");
   await expect(page.getByText("About ₱45.50 for 1 item")).toBeVisible();
 
   await nav(page, "At Home").click();
@@ -511,7 +512,8 @@ test("list: tap the text to edit how many to buy and the price; the box ticks; n
   await page.getByLabel("How many to buy").fill("6");
   await page.getByLabel("Price (₱, optional)").fill("12");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator('.check[data-edit="Eggs"]')).toContainText("Buy 6 · ₱12 each · ₱72");
+  await expect(listRow(page, "Eggs").locator("output")).toHaveText("6");
+  await expect(listRow(page, "Eggs").locator(".chip")).toHaveText("₱12 each · ₱72");
   await expect(page.getByText("About ₱72 for 1 item")).toBeVisible();
 
   await page.locator('.tick[data-item="Eggs"]').click(); // the box ticks, no editor
@@ -528,4 +530,39 @@ test("list: tap the text to edit how many to buy and the price; the box ticks; n
   await expect(page.locator('.tick[data-item="Eggs"]')).toHaveCount(0);
   await nav(page, "At Home").click();
   await expect(card(page, "Eggs")).toBeVisible(); // still at home
+});
+
+
+test("list row: − / + and the price chip change it in place; ask-price on tick follows the Scan setting", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Eggs", 0);
+  await nav(page, "List").click();
+  const r = listRow(page, "Eggs");
+  await expect(r.locator("output")).toHaveText("1");
+  await expect(r.getByRole("button", { name: "One less Eggs" })).toBeDisabled();
+  await r.getByRole("button", { name: "One more Eggs" }).click();
+  await r.getByRole("button", { name: "One more Eggs" }).click();
+  await expect(r.locator("output")).toHaveText("3");
+  await expect(page.getByRole("dialog")).toHaveCount(0); // no sheet
+
+  await r.getByRole("button", { name: "Add price for Eggs" }).click();
+  const box = r.getByLabel("Price of Eggs in pesos");
+  await box.fill("abc"); await box.press("Enter");
+  await expect(r.getByRole("alert")).toBeVisible();
+  await box.fill("12"); await box.press("Enter");
+  await expect(r.locator(".chip")).toHaveText("₱12 each · ₱36");
+  await expect(page.getByText("About ₱36 for 1 item")).toBeVisible();
+  await r.locator(".chip").click();
+  await r.getByLabel("Price of Eggs in pesos").fill("99"); await r.getByLabel("Price of Eggs in pesos").press("Escape");
+  await expect(r.locator(".chip")).toHaveText("₱12 each · ₱36"); // Escape cancels
+
+  await r.locator(".tick").click(); // ask-price is off: one tap, no box
+  await expect(page.getByLabel("Price of Eggs in pesos")).toHaveCount(0);
+  await r.locator(".tick").click(); // untick
+  await page.evaluate(() => localStorage.setItem("askPrice", "1"));
+  await r.locator(".tick").click();
+  const ask = page.getByLabel("Price of Eggs in pesos");
+  await expect(ask).toBeFocused();
+  await ask.fill("13.50"); await ask.press("Enter");
+  await expect(listRow(page, "Eggs").locator(".chip")).toHaveText("₱13.50 each · ₱40.50");
 });

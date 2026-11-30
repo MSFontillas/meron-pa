@@ -161,4 +161,16 @@ p { margin: 0 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .top { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='72' viewBox='0 0 240 72'%3E%3Cg fill='%23FF6FAE' fill-opacity='.55'%3E%3Cpath d='M150 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M206 46l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z'/%3E%3C/g%3E%3Cg fill='%23B99BFF' fill-opacity='.55'%3E%3Cpath d='M112 40l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z'/%3E%3Cpath d='M184 14l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z'/%3E%3C/g%3E%3Cpath d='M226 22c-3-5-10-2-6 4l6 6 6-6c4-6-3-9-6-4z' fill='%23FF6FAE' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat right 124px center / auto 44px } }
 :root[data-theme="dark"] .top { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='72' viewBox='0 0 240 72'%3E%3Cg fill='%23FF6FAE' fill-opacity='.55'%3E%3Cpath d='M150 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M206 46l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z'/%3E%3C/g%3E%3Cg fill='%23B99BFF' fill-opacity='.55'%3E%3Cpath d='M112 40l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z'/%3E%3Cpath d='M184 14l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z'/%3E%3C/g%3E%3Cpath d='M226 22c-3-5-10-2-6 4l6 6 6-6c4-6-3-9-6-4z' fill='%23FF6FAE' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat right 124px center / auto 44px }
 .tab.scan .ic { box-shadow: 0 0 0 5px var(--leaf-soft) }
-@media (max-width: 380px) { .top, :root:not([data-theme="light"]) .top, :root[data-theme="dark"] .top { background-image: linear-gradient(var(--line), transparent 90%) } }
+@media (max-width: 380px) { .top { background-image: linear-gradient(var(--line), transparent 90%) } }
+@media (max-width: 380px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .top { background-image: none } }
+@media (max-width: 380px) { :root[data-theme="dark"] .top { background-image: none } }
+.check-row { flex-wrap: wrap }
+.check-row .check { flex: 1 1 calc(100% - 56px) } /* name gets the first line; price and − / + share the second */
+.check-row .stepper { margin-left: auto }
+.check-row .stepper button:disabled { opacity: .45 }
+.price-edit { flex: 0 1 auto }
+.chip { flex: 0 1 auto; min-height: 44px; border: 2px dashed var(--field-line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 0.9375rem }
+.price-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.price-edit input { width: 6.5em; font-size: 1.125rem; padding: 8px 12px; min-height: 44px; border-radius: 14px; border: 2px solid var(--field-line); background: var(--surface); color: var(--ink) }
+.price-edit input[aria-invalid="true"] { border-color: var(--tomato) }
+.price-edit .hint { flex-basis: 100% }

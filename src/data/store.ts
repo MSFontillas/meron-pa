@@ -157,6 +157,17 @@ export function editItem(home: string, item: Item, ch: { name: string; cat: Cat;
   }).catch(fail);
 }
 
+/** List row stepper: how many to buy (1-999). */
+export function setBuy(home: string, item: Item, n: number, fail: Fail): void {
+  updateDoc(itemRef(home, item.id), { buy: Math.max(1, Math.min(LIMITS.qty, Math.round(n))), ...stamp() }).catch(fail);
+}
+
+/** List row price chip: a new price is stamped now; null clears it. */
+export function setPrice(home: string, item: Item, price: number | null, fail: Fail): void {
+  if (price === (item.price ?? null)) return;
+  updateDoc(itemRef(home, item.id), { ...(price === null ? { price: deleteField(), priceAt: deleteField() } : priceFields(price)), ...stamp() }).catch(fail);
+}
+
 /** List editor: what to buy, the price, and the name or kind. Blank buy = back to automatic. */
 export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; price: number | null }, fail: Fail): void {
   const buy = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.buy || 0)));
