@@ -2,6 +2,7 @@ import { useRef, useState } from "preact/hooks";
 import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, toBuy as buyCount, type Item } from "../data/types";
 import { savedAsk } from "../data/prefs";
 import { Swipe } from "./Swipe";
+import { Emoji } from "../icons/Icon";
 
 interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onScanToTick?: () => void; onPutAway: (b: Item[]) => void;
   onBuy?: (i: Item, n: number) => void; onPrice?: (i: Item, centavos: number | null) => void }
@@ -40,7 +41,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
       <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
         <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
         <button class="check" data-edit={i.name} onClick={() => onEdit(i)}>
-          <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true">{i.icon}</span><span class="lbl">{i.name}<small class="size">{[!onBuy && buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], !onPrice && priceText(i)].filter(Boolean).join(" · ")}</small><span class="vh">, tap to edit</span></span>
+          <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true"><Emoji e={i.icon} /></span><span class="lbl">{i.name}<small class="size">{[!onBuy && buyCount(i) ? `Buy ${buyCount(i)}` : "", i.barcode && sizes[i.barcode], !onPrice && priceText(i)].filter(Boolean).join(" · ")}</small><span class="vh">, tap to edit</span></span>
         </button>
         {onPrice && (pricing === i.id
           ? <div class="price-edit">{/* focus on every mount: ticking moves the row into the basket, which remounts it (and blurs the old box, hence the delayed blur check) */}

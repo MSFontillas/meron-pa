@@ -16,6 +16,7 @@ import { Lazy } from "./screens/Lazy";
 import { EditSheet, JoinSheet, type EditValues } from "./screens/Sheets";
 import { getToken, setToken, queued, enqueue, flush } from "./admin/outbox";
 import type { CatalogRow } from "./data/catalogRows";
+import { UiIcon } from "./icons/Icon";
 
 type Tab = "home" | "scan" | "list";
 
@@ -164,7 +165,7 @@ export function App() {
       <header class="top" {...bg}>
         <h1>{title}</h1>
         <div class="top-row">
-          <button class="theme-btn" aria-label="Settings" onClick={() => setSettings(true)}><span aria-hidden="true">⚙️</span></button>
+          <button class="theme-btn" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
           {token && <button class="top-btn" onClick={() => setAdminOpen(true)}>Admin{waiting > 0 ? ` (${waiting})` : ""}</button>}
           <button class="top-btn" onClick={() => setSharing(true)}>Share list</button>
         </div>
@@ -187,9 +188,9 @@ export function App() {
               onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`); }} />}
       </main>
       <nav class="nav" aria-label="Tabs" {...bg}>
-        <button class="tab" aria-current={tab === "home" ? "page" : undefined} onClick={() => setTab("home")}><span class="ic" aria-hidden="true">🏠</span>At Home</button>
-        <button class="tab scan" aria-current={tab === "scan" ? "page" : undefined} onClick={() => setTab("scan")}><span class="ic" aria-hidden="true">▥</span>Scan</button>
-        <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic" aria-hidden="true">🛒</span>List{toBuy > 0 && <><span class="dot" aria-hidden="true">{toBuy}</span><span class="vh">, {toBuy === 1 ? "1 item" : `${toBuy} items`} to buy</span></>}</button>
+        <button class="tab" aria-current={tab === "home" ? "page" : undefined} onClick={() => setTab("home")}><span class="ic"><UiIcon n="home" /></span>At Home</button>
+        <button class="tab scan" aria-current={tab === "scan" ? "page" : undefined} onClick={() => setTab("scan")}><span class="ic"><UiIcon n="scan" /></span>Scan</button>
+        <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic"><UiIcon n="list" /></span>List{toBuy > 0 && <><span class="dot" aria-hidden="true">{toBuy}</span><span class="vh">, {toBuy === 1 ? "1 item" : `${toBuy} items`} to buy</span></>}</button>
       </nav>
       {edit && <EditSheet item={edit === "new" ? null : edit} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
         onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); say("Removed"); } setEdit(null); }} />}
