@@ -5,7 +5,7 @@ import { Swipe } from "./Swipe";
 import { Emoji } from "../icons/Icon";
 
 interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onScanToTick?: () => void; onPutAway: (b: Item[]) => void;
-  onBuy?: (i: Item, n: number) => void; onPrice?: (i: Item, centavos: number | null) => void }
+  onBuy?: (i: Item, n: number, failed: () => void) => void; onPrice?: (i: Item, centavos: number | null) => void }
 
 export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onCheck, onBuy, onPrice, onScanToTick }: Props) {
   // One price can be edited at a time, right on its row.
@@ -36,7 +36,11 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
   // The box ticks the item into the basket; the name opens the full editor; − / + and the ₱ chip change it in place.
   const row = (i: Item) => {
     const t = tapped[i.id], k = t !== undefined && i.buy !== t ? t : buyCount(i) || 1;
-    const buy = (n: number) => { setTapped({ ...tapped, [i.id]: n }); onBuy?.(i, n); };
+    const buy = (n: number) => {
+      setTapped((t) => ({ ...t, [i.id]: n }));
+      // a refused save must not leave the tapped number on screen as if it were saved
+      onBuy?.(i, n, () => setTapped((t) => { const { [i.id]: _, ...rest } = t; return rest; }));
+    };
     return (
       <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
         <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>

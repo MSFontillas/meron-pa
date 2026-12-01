@@ -188,7 +188,7 @@ export function App() {
           : <List items={list} sizes={sizes} onEdit={(i) => { setEditInList(true); setEdit(i); }} onCheck={() => setChecking(true)}
               onRemove={(i) => { store.removeFromList(home, i, fail); undoable(i, `${i.name} removed from your list`); }}
               onTick={(i, v) => store.setInBasket(home, i, v, fail)}
-              onBuy={(i, n) => store.setBuy(home, i, n, fail)} onPrice={(i, c) => store.setPrice(home, i, c, fail)}
+              onBuy={(i, n, failed) => store.setBuy(home, i, n, () => { failed(); fail(); })} onPrice={(i, c) => store.setPrice(home, i, c, fail)}
               onScanToTick={() => { saveScanMode("basket"); setTab("scan"); }}
               onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`); }} />}
       </main>
