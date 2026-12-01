@@ -8,6 +8,8 @@ const EMOJI = {
   "🪥": "toothbrush", "🧼": "soap", "🧻": "roll-of-paper", "🧪": "test-tube", "🗑": "wastebasket", "🍚": "cooked-rice", "🍜": "steaming-bowl",
   "🥚": "egg", "🥛": "glass-of-milk", "☕": "hot-beverage", "🍵": "teacup-without-handle", "🥫": "canned-food", "🫙": "jar", "🫗": "pouring-liquid",
   "🧂": "salt", "🍞": "bread", "🍪": "cookie", "🥤": "cup-with-straw", "🍗": "poultry-leg", "🐟": "fish", "🥬": "leafy-green", "🍌": "banana", "✏": "pencil",
+  "🍟": "french-fries", "🍦": "soft-ice-cream", "🍫": "chocolate-bar", "🍬": "candy", "🧀": "cheese-wedge", "🍰": "shortcake",
+  "🥜": "peanuts", "🍺": "beer-mug", "🍷": "wine-glass", "🥣": "bowl-with-spoon", "🧃": "beverage-box",
 };
 const UI = { home: "house-fill", scan: "barcode-fill", list: "shopping-cart-fill", basket: "basket-fill", settings: "gear-six-fill" };
 const svg = (p, name) => {

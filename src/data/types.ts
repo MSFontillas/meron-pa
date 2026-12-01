@@ -46,6 +46,13 @@ export function cleanName(s: string): string {
 // Only the earliest keyword in the name counts ("Coffee with sugar" is coffee), and a keyword next to a
 // negator ("no sugar", "sugar-free", "zero salt") is ignored.
 const ICONS: [string[], string][] = [
+  // Listed first so they win a tie at the same position ("potato chips" is chips, not a vegetable).
+  [["potato chips", "chips", "crisps", "fries", "chippy", "piattos", "nova", "pringles", "doritos", "cheetos", "lays", "v-cut", "clover chips", "nachos"], "🍟"], [["ice cream", "sorbet", "gelato", "popsicle", "ice pop"], "🍦"],
+  [["chocolate", "cocoa", "choco", "hershey", "toblerone", "kitkat", "cadbury", "kinder", "nutella", "goya"], "🍫"], [["candy", "candies", "gummy", "gummies", "lollipop", "mints", "gum", "marshmallow", "yema"], "🍬"],
+  [["cheese", "cheddar", "mozzarella", "queso"], "🧀"], [["cake", "cupcake", "brownie", "pastry", "ensaymada", "muffin", "mamon"], "🍰"],
+  [["peanut", "nut", "almond", "cashew", "pistachio", "mani"], "🥜"], [["beer", "red horse", "lager"], "🍺"],
+  [["wine", "rum", "gin", "vodka", "whisky", "whiskey", "brandy", "tanduay", "emperador", "soju"], "🍷"], [["cereal", "oats", "oatmeal", "granola", "cornflakes", "corn flakes"], "🥣"],
+  [["juice", "zesto", "tang"], "🧃"],
   [["toothpaste", "toothbrush", "colgate", "closeup"], "🪥"], [["shampoo", "conditioner", "sunsilk", "palmolive", "head & shoulders", "creamsilk"], "🧴"],
   [["soap", "safeguard", "dove", "body wash", "lifebuoy", "kojie"], "🧼"], [["tissue", "toilet paper", "napkin"], "🧻"],
   [["detergent", "downy", "fabric", "surf", "ariel", "tide", "breeze", "labada", "powder"], "🧺"], [["bleach", "zonrox", "disinfect", "lysol", "domex", "toilet cleaner"], "🧪"],
@@ -54,7 +61,7 @@ const ICONS: [string[], string][] = [
   [["milk", "gatas", "alaska", "bear brand", "milo", "nestogen"], "🥛"], [["coffee", "kape", "nescafe", "kopiko", "great taste"], "☕"], [["tea", "lipton"], "🍵"],
   [["tuna", "sardine", "mackerel", "corned", "spam", "luncheon", "canned", "ligo", "555", "century"], "🥫"], [["soy", "toyo", "vinegar", "suka", "patis", "ketchup", "sauce", "mayo", "oyster"], "🫙"],
   [["oil", "mantika", "minola", "baguio"], "🫗"], [["sugar", "asukal", "salt", "asin", "flour", "harina"], "🧂"], [["bread", "pandesal", "tinapay", "loaf"], "🍞"],
-  [["biscuit", "cracker", "cookie", "skyflakes", "oreo", "piattos", "chips", "nova", "chippy", "snack", "candy", "chocolate"], "🍪"], [["juice", "soda", "coke", "sprite", "royal", "pepsi", "c2", "water", "mineral"], "🥤"],
+  [["biscuit", "cracker", "cookie", "skyflakes", "oreo", "wafer", "snack"], "🍪"], [["soda", "coke", "sprite", "royal", "pepsi", "c2", "water", "mineral"], "🥤"],
   [["chicken", "manok", "pork", "baboy", "beef", "baka", "hotdog", "tocino", "longganisa", "meat"], "🍗"], [["fish", "bangus", "tilapia", "isda", "shrimp", "hipon"], "🐟"],
   [["onion", "sibuyas", "garlic", "bawang", "tomato", "kamatis", "kangkong", "vegetable", "gulay", "potato", "patatas", "carrot"], "🥬"], [["banana", "saging", "mango", "apple", "orange", "fruit", "prutas"], "🍌"],
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalog, cleanSize, csvProducts, junkName, parseCsv, validGtin } from "./build-catalog.mjs";
+import { buildCatalog, cleanSize, csvProducts, iconFor, junkName, parseCsv, validGtin } from "./build-catalog.mjs";
 
 const HEAD = "barcode,name,brand,size,kind,give_back\n";
 describe("csv", () => {
@@ -30,7 +30,7 @@ describe("buildCatalog", () => {
   const beauty = { cat: "Bathroom", products: { "4800016644801": ["Other name", "", "", []] } };
   it("merges: first site wins, brand added, kind guessed", () => {
     const c = buildCatalog([food, beauty], []);
-    expect(c["4800016644801"]).toEqual(["Piattos Cheese", "Food & drinks", "45 g"]);
+    expect(c["4800016644801"]).toEqual(["Piattos Cheese", "Food & drinks", "45 g", "🍟"]);
     expect(c["4809999999990"][1]).toBe("Bathroom");
   });
   it("csv beats OFF, even across UPC/EAN spelling", () => {
@@ -53,5 +53,16 @@ describe("crowd-edited junk from Open Food Facts", () => {
     expect(cleanSize("6 x 55 g")).toBe("6 x 55 g");
     expect(cleanSize("1")).toBe("");
     expect(cleanSize("")).toBe("");
+  });
+});
+
+describe("iconFor", () => {
+  it("uses the name first, then the most specific OFF tag, and leaves plain category icons out of the row", () => {
+    expect(iconFor("Selecta Cornetto", "Food & drinks", ["en:desserts", "en:frozen-desserts", "en:ice-creams"])).toBe("🍦");
+    expect(iconFor("Mega Stick", "Food & drinks", [])).toBe("🍽️");
+    expect(iconFor("Eden cheese", "Food & drinks", ["en:snacks"])).toBe("🧀");
+    const cat = buildCatalog([{ cat: "Food & drinks", products: { "4800016644801": ["Piattos", "", "40 g", []], "4800016644818": ["Mystery", "", "", []] } }], []);
+    expect(cat["4800016644801"][3]).toBe("🍟");
+    expect(cat["4800016644818"]).toHaveLength(3);
   });
 });

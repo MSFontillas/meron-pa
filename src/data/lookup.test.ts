@@ -70,14 +70,14 @@ describe("lookupBarcode", () => {
   });
   it("does not match inside other words or next to a negator", () => {
     expect(pickIcon("Diet cola, no sugar", "Food & drinks")).toBe("🍽️");
-    expect(pickIcon("Sugar-free gum", "Food & drinks")).toBe("🍽️");
-    expect(pickIcon("Sugar free candy", "Food & drinks")).toBe("🍪"); // sugar skipped, candy counts
+    expect(pickIcon("Sugar-free gum", "Food & drinks")).toBe("🍬"); // sugar skipped, gum is candy
+    expect(pickIcon("Sugar free candy", "Food & drinks")).toBe("🍬"); // sugar skipped, candy counts
     expect(pickIcon("Zero salt crackers", "Food & drinks")).toBe("🍪");
-    expect(pickIcon("Walang asukal na juice", "Food & drinks")).toBe("🥤");
+    expect(pickIcon("Walang asukal na juice", "Food & drinks")).toBe("🧃");
     expect(pickIcon("Toilet cleaner", "Cleaning")).toBe("🧪"); // not "oil"
-    expect(pickIcon("Boiled peanuts", "Food & drinks")).toBe("🍽️"); // not "oil"
+    expect(pickIcon("Boiled peanuts", "Food & drinks")).toBe("🥜"); // peanuts, not "oil"
     expect(pickIcon("Steak", "Food & drinks")).toBe("🍽️"); // not "tea"
-    expect(pickIcon("Sugarless candy", "Food & drinks")).toBe("🍪");
+    expect(pickIcon("Sugarless candy", "Food & drinks")).toBe("🍬");
   });
   it("the earliest keyword is the product", () => {
     expect(pickIcon("Coffee with sugar", "Food & drinks")).toBe("☕");
@@ -137,5 +137,21 @@ describe("prices", () => {
     expect(lineCost({ price: 4500, qty: 1 })).toBe(4500);
     expect(lineCost({ price: 4500, qty: 2, want: 12 })).toBe(45000);
     expect(lineCost({ qty: 1 })).toBe(0);
+  });
+});
+
+describe("pickIcon: newer product kinds", () => {
+  it("chips, chocolate, candy, ice cream, cheese, nuts, drinks, cereal", () => {
+    expect(pickIcon("Potato chips sour cream", "Food & drinks")).toBe("🍟");
+    expect(pickIcon("Doritos nacho cheese", "Food & drinks")).toBe("🍟");
+    expect(pickIcon("Kinder Joy", "Food & drinks")).toBe("🍫");
+    expect(pickIcon("Yema candy", "Food & drinks")).toBe("🍬");
+    expect(pickIcon("Selecta ice cream", "Food & drinks")).toBe("🍦");
+    expect(pickIcon("Eden cheese", "Food & drinks")).toBe("🧀");
+    expect(pickIcon("Peanut butter", "Food & drinks")).toBe("🥜");
+    expect(pickIcon("Zesto orange juice", "Food & drinks")).toBe("🧃");
+    expect(pickIcon("Tanduay Rhum", "Food & drinks")).toBe("🍷");
+    expect(pickIcon("Koko Krunch cereal", "Food & drinks")).toBe("🥣");
+    expect(pickIcon("Joy dishwashing liquid", "Cleaning")).toBe("🧽");
   });
 });

@@ -113,7 +113,7 @@ export function App() {
 
   const onScanAdd = (r: ScanResult, name: string, where: Where, price?: number) => {
     const cat = r.product?.cat ?? "Other";
-    const icon = pickIcon(name, cat);
+    const icon = r.product && name === r.product.name ? r.product.icon : pickIcon(name, cat); // the catalog picked it ahead of time
     if (r.source !== "home") store.saveProduct(home, r.code, { name, cat, icon, size: r.product?.size ?? "" }, fail);
     const t = { name, cat, icon, barcode: r.code, price };
     const prev = store.findSame(list, name, r.code);

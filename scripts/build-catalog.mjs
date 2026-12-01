@@ -1,8 +1,9 @@
 // Merges the Open Food Facts mirror (data/off/*.json) with the admin's own rows (data/products.csv)
-// into public/catalog.json: { "<barcode>": [name, kind, size] }. CSV rows win over OFF.
+// into public/catalog.json: { "<barcode>": [name, kind, size, icon?] }. CSV rows win over OFF.
+// The icon is picked here once (name words, then OFF category tags) and only written when it beats the plain category icon.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cleanName, normalizeSize } from "../src/data/types.ts";
+import { cleanName, normalizeSize, pickIcon, CAT_ICON } from "../src/data/types.ts";
 import { guessCat, codeVariants } from "../src/data/lookup.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -21,6 +22,25 @@ import { csvProducts } from "../src/data/catalogRows.ts";
 export const junkName = (n, code) => !n || /loading|^null\b|^undefined\b/i.test(n) || /^[\d\s.-]+$/.test(n) || n.replace(/\D/g, "") === code.replace(/\D/g, "");
 export const cleanSize = (s) => { const v = normalizeSize(s ?? ""); return /\d\s*(kg|g|gr|ml|cl|l|oz|pcs?|pack|sachets?|x)\b|\b(pcs?|pack|sachets?)\b/i.test(v) ? v : ""; };
 
+// OFF category tags -> icon, for names with no telling word. Tags run general -> specific, so the last match wins.
+export const TAG_ICON = {
+  "en:instant-noodles": "🍜", "en:noodles": "🍜", "en:pastas": "🍜", "en:sodas": "🥤", "en:carbonated-drinks": "🥤", "en:waters": "🥤",
+  "en:juices-and-nectars": "🧃", "en:fruit-based-beverages": "🧃", "en:crisps": "🍟", "en:chips-and-fries": "🍟", "en:salty-snacks": "🍟",
+  "en:cheeses": "🧀", "en:chocolates": "🍫", "en:chocolate-candies": "🍫", "en:cocoa-and-its-products": "🍫", "en:candies": "🍬", "en:confectioneries": "🍬",
+  "en:ice-creams": "🍦", "en:frozen-desserts": "🍦", "en:cakes": "🍰", "en:biscuits": "🍪", "en:biscuits-and-crackers": "🍪", "en:wafers": "🍪",
+  "en:nuts": "🥜", "en:peanuts": "🥜", "en:peanut-butters": "🥜", "en:breakfast-cereals": "🥣", "en:sauces": "🫙", "en:condiments": "🫙",
+  "en:canned-foods": "🥫", "en:dairies": "🥛", "en:milks": "🥛", "en:coffees": "☕", "en:teas": "🍵", "en:breads": "🍞", "en:rices": "🍚",
+  "en:meats-and-their-products": "🍗", "en:fishes": "🐟", "en:seafood": "🐟", "en:fruits": "🍌", "en:vegetables": "🥬",
+  "en:beers": "🍺", "en:wines": "🍷", "en:alcoholic-beverages": "🍷", "en:vegetable-oils": "🫗", "en:sugars": "🧂", "en:salts": "🧂",
+};
+export function iconFor(name, kind, tags = []) {
+  const byName = pickIcon(name, kind);
+  if (byName !== CAT_ICON[kind]) return byName;
+  for (let i = tags.length - 1; i >= 0; i--) if (TAG_ICON[tags[i]]) return TAG_ICON[tags[i]];
+  return byName;
+}
+const row = (name, kind, size, icon) => (icon === CAT_ICON[kind] ? [name, kind, size] : [name, kind, size, icon]);
+
 /** mirrors: [{cat, products: { code: [name, brand, quantity, tags] }}] in precedence order. */
 export function buildCatalog(mirrors, csv) {
   const cat = {};
@@ -28,11 +48,13 @@ export function buildCatalog(mirrors, csv) {
     if (codeVariants(code).some((c) => c in cat) || junkName(nm?.trim(), code)) continue;
     const name = cleanName(brand && !nm.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${nm}` : nm);
     if (junkName(name, code)) continue;
-    cat[code] = [name, guessCat(m.cat, tags), cleanSize(qty)];
+    const kind = guessCat(m.cat, tags);
+    cat[code] = row(name, kind, cleanSize(qty), iconFor(name, kind, tags));
   }
   for (const r of csv) { // admin rows replace OFF, even when OFF spells the barcode with another leading zero
     for (const c of codeVariants(r.code)) delete cat[c];
-    cat[r.code] = [cleanName(r.name), r.kind, normalizeSize(r.size)];
+    const name = cleanName(r.name);
+    cat[r.code] = row(name, r.kind, normalizeSize(r.size), iconFor(name, r.kind));
   }
   return cat;
 }
