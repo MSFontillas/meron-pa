@@ -169,9 +169,9 @@ export function App() {
       <header class="top" {...bg}>
         <h1>{title}</h1>
         <div class="top-row">
-          <button class="theme-btn" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
-          {token && <button class="top-btn" onClick={() => setAdminOpen(true)}>Admin{waiting > 0 ? ` (${waiting})` : ""}</button>}
-          <button class="top-btn" onClick={() => setSharing(true)}>Share list</button>
+          {token && <button class="hd-ic" aria-label={`Admin${waiting > 0 ? ` (${waiting})` : ""}`} onClick={() => setAdminOpen(true)}><UiIcon n="admin" />{waiting > 0 && <span class="dot" aria-hidden="true">{waiting}</span>}</button>}
+          <button class="hd-ic" aria-label="Share list" onClick={() => setSharing(true)}><UiIcon n="share" /></button>
+          <button class="hd-ic" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
         </div>
       </header>
       <main class={tab === "scan" ? "view scan-view" : "view"} {...bg}>

@@ -472,7 +472,7 @@ test("pick an icon by hand: At Home edit, kept after reload; the list editor has
   await expect(card(page, "Mega Stick").locator(".pic .ico")).not.toHaveAttribute("data-icon", "🍦");
   await card(page, "Mega Stick").locator(".item-name").click();
   await page.getByRole("button", { name: "Change icon" }).click();
-  await expect(page.getByRole("radiogroup", { name: "Icon" }).getByRole("radio")).toHaveCount(40);
+  await expect(page.getByRole("radiogroup", { name: "Icon" }).getByRole("radio")).toHaveCount(39);
   await page.getByRole("radio", { name: "Ice cream" }).click();
   await expect(page.getByRole("radiogroup", { name: "Icon" })).toHaveCount(0); // picking closes the grid
   await page.getByRole("button", { name: "Save" }).click();

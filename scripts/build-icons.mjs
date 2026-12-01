@@ -11,7 +11,7 @@ const EMOJI = {
   "🍟": "french-fries", "🍦": "soft-ice-cream", "🍫": "chocolate-bar", "🍬": "candy", "🧀": "cheese-wedge", "🍰": "shortcake",
   "🥜": "peanuts", "🍺": "beer-mug", "🍷": "wine-glass", "🥣": "bowl-with-spoon", "🧃": "beverage-box",
 };
-const UI = { home: "house-fill", scan: "barcode-fill", list: "shopping-cart-fill", basket: "basket-fill", settings: "gear-six-fill" };
+const UI = { home: "house-fill", scan: "barcode-fill", list: "shopping-cart-fill", basket: "basket-fill", settings: "gear-six-fill", share: "share-network-fill", admin: "shield-check-fill" };
 const svg = (p, name) => {
   const ic = p.icons[name]; if (!ic) throw new Error(`missing icon ${p.prefix}:${name}`);
   return `<svg viewBox="0 0 ${ic.width ?? p.width ?? 16} ${ic.height ?? p.height ?? 16}" aria-hidden="true" focusable="false">${ic.body}</svg>`;
