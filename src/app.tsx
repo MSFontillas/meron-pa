@@ -36,6 +36,28 @@ export function App() {
   const [checking, setChecking] = useState(false);
   const [tutorial, setTutorial] = useState(() => !tutorialSeen());
   const timer = useRef<number | undefined>(undefined);
+  // The header slides away while scrolling down through a long screen and comes back on scrolling up.
+  const mainRef = useRef<HTMLElement>(null), topRef = useRef<HTMLElement>(null);
+  const [topGone, setTopGone] = useState(false);
+  const [topH, setTopH] = useState(64); // the header floats over the content, which starts below it
+  useEffect(() => {
+    const t = topRef.current; if (!t) return;
+    const ro = new ResizeObserver(() => setTopH(t.offsetHeight)); ro.observe(t);
+    return () => ro.disconnect();
+  }, [ready]);
+  useEffect(() => {
+    const m = mainRef.current; setTopGone(false);
+    if (!m || tab === "scan") return; // the camera screen hardly scrolls
+    let last = m.scrollTop;
+    const on = () => {
+      const y = m.scrollTop, d = y - last;
+      if (Math.abs(d) < 8) return;
+      last = y;
+      setTopGone(d > 0 && y > 60 && m.scrollHeight > m.clientHeight + 120);
+    };
+    m.addEventListener("scroll", on, { passive: true });
+    return () => m.removeEventListener("scroll", on);
+  }, [ready, tab, items === null]);
   // Admin mode: a GitHub token on this phone lets names typed in Scan go into the shared catalog.
   const [token, setTok] = useState(getToken());
   const [waiting, setWaiting] = useState(() => queued().length);
@@ -165,8 +187,8 @@ export function App() {
   const modal = !!(adminOpen || edit || sharing || settings || checking || (joinId && joinId !== home) || tutorial);
   const bg = modal ? { inert: true } : {};
   return (
-    <div class="app">
-      <header class="top" {...bg}>
+    <div class="app" style={{ "--hd-h": `${topH}px` }}>
+      <header class={topGone && !modal ? "top gone" : "top"} ref={topRef} {...(modal || topGone ? { inert: true } : {})}>
         <h1>{title}</h1>
         <span class="hd-deco" aria-hidden="true" />
         <div class="top-row">
@@ -175,7 +197,7 @@ export function App() {
           <button class="hd-ic" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
         </div>
       </header>
-      <main class={tab === "scan" ? "view scan-view" : "view"} {...bg}>
+      <main ref={mainRef} class={tab === "scan" ? "view scan-view" : "view"} {...bg}>
         {items === null ? <p class="count">Loading…</p>
           : tab === "home" ? <AtHome items={list} sizes={sizes}
               onInc={(i) => store.changeQty(home, i, 1, fail)}

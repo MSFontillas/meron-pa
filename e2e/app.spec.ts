@@ -326,7 +326,7 @@ test("stock check before shopping: out, low, below usual, back, list says how ma
   await sc.getByRole("button", { name: "Go to my list" }).click();
 
   await expect(page.getByText("2 to buy")).toBeVisible();
-  await expect(listRow(page, "Eggs").locator("output")).toHaveText("7");
+  await expect(listRow(page, "Eggs").locator(".qty-pill")).toHaveText("×7");
   await expect(page.locator('.tick[data-item="Toyo"]')).toHaveCount(0);
   await page.locator('.tick[data-item="Eggs"]').click();
   await page.getByRole("button", { name: "Put 1 item away" }).click();
@@ -567,7 +567,7 @@ test("list: tap the text to edit how many to buy and the price; the box ticks; n
   await page.getByLabel("How many to buy").fill("6");
   await page.getByLabel("Price (₱, optional)").fill("12");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(listRow(page, "Eggs").locator("output")).toHaveText("6");
+  await expect(listRow(page, "Eggs").locator(".qty-pill")).toHaveText("×6");
   await expect(listRow(page, "Eggs").locator(".chip")).toHaveText("₱12 each · ₱72");
   await expect(page.getByText("About ₱72 for 1 item")).toBeVisible();
 
@@ -593,7 +593,8 @@ test("list row: − / + and the price chip change it in place; ask-price on tick
   await addByHand(page, "Eggs", 0);
   await nav(page, "List").click();
   const r = listRow(page, "Eggs");
-  await expect(r.locator("output")).toHaveText("1");
+  await expect(r.locator(".qty-pill")).toHaveText("×1");
+  await r.getByRole("button", { name: "Buy 1 Eggs, change" }).click(); // the pill opens − / +
   await expect(r.getByRole("button", { name: "One less Eggs" })).toBeDisabled();
   await r.getByRole("button", { name: "One more Eggs" }).click();
   await r.getByRole("button", { name: "One more Eggs" }).click();
@@ -675,4 +676,18 @@ test("the product list downloads soon after the app opens, before any scan", asy
   const asked = page.waitForRequest(/catalog\.json/, { timeout: 15_000 });
   await page.goto("/");
   await asked;
+});
+
+test("the header slides away while scrolling down a long list and comes back on scrolling up", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page);
+  for (let i = 0; i < 14; i++) await addByHand(page, `Item ${i}`, 1);
+  const main = page.locator("main.view"), top = page.locator("header.top");
+  const gone = () => top.evaluate((e) => e.hasAttribute("inert") && e.getBoundingClientRect().bottom <= 1);
+  await main.evaluate((m) => m.scrollBy(0, 300));
+  await expect.poll(gone).toBe(true);
+  await main.evaluate((m) => m.scrollBy(0, -100));
+  await expect.poll(gone).toBe(false);
+  await nav(page, "List").click(); // switching screens always shows it
+  await expect.poll(gone).toBe(false);
 });
