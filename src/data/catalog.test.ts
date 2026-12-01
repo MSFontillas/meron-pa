@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { lookupCatalog, resetCatalog } from "./catalog";
+import { editedIcon, keptIcon, type Item } from "./types";
 
 const f = (async () => new Response(JSON.stringify({ "4800016644801": ["Piattos Cheese", "Food & drinks", "45 g"], "0036000291452": ["Mine", "Nope", ""] }))) as typeof fetch;
 beforeEach(resetCatalog);
@@ -16,5 +17,20 @@ describe("lookupCatalog", () => {
     expect(await lookupCatalog("4809999999990", f)).toBeNull();
     resetCatalog();
     expect(await lookupCatalog("4800016644801", (async () => new Response("", { status: 404 })) as typeof fetch)).toBeNull();
+  });
+});
+
+describe("icon rules", () => {
+  it("keptIcon keeps a bundled icon, re-picks a plain category or unknown one", () => {
+    expect(keptIcon("🍦", "Mega Stick", "Food & drinks")).toBe("🍦");
+    expect(keptIcon("🍽️", "Piattos", "Food & drinks")).toBe("🍟");
+    expect(keptIcon("🦄", "Piattos", "Food & drinks")).toBe("🍟");
+    expect(keptIcon("🍽️", "Mega Stick", "Food & drinks")).toBe("🍽️");
+  });
+  const it0 = { name: "Mega Stick", cat: "Food & drinks", icon: "🍦" } as Item;
+  it("editedIcon: chosen wins, rename re-picks, otherwise kept", () => {
+    expect(editedIcon(it0, { name: "Mega Stick", cat: "Food & drinks", icon: "🍫", iconChosen: true })).toBe("🍫");
+    expect(editedIcon(it0, { name: "Piattos", cat: "Food & drinks", icon: "🍦", iconChosen: false })).toBe("🍟");
+    expect(editedIcon(it0, { name: "Mega Stick", cat: "Food & drinks", icon: "🍦", iconChosen: false })).toBe("🍦");
   });
 });

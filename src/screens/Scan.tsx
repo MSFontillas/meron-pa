@@ -6,6 +6,7 @@ import { isBarcode } from "../data/lookup";
 import { joinIdFromLink } from "../data/home";
 import { checkRow, type CatalogRow } from "../data/catalogRows";
 import { Emoji, UiIcon } from "../icons/Icon";
+import { IconPicker } from "./IconPicker";
 
 export interface ScanResult { code: string; product: Product | null; source: "home" | "catalog" | "db" | null }
 export type { Where };
@@ -39,6 +40,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   // Admin only: how a new or fixed product is described for the shared catalog.
   const [aKind, setAKind] = useState<string>(CATS[0]);
   const [aSize, setASize] = useState("");
+  const [aIcon, setAIcon] = useState(""); // "" = not picked by hand
   const [aCat, setACat] = useState(true);
   const [aGive, setAGive] = useState(true);
   const [aErr, setAErr] = useState("");
@@ -80,7 +82,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
     setFrom(r.source);
     if (r.product) setLast(r);
     const { mode: m, items: xs } = live.current;
-    if (!r.product) { setName(""); setPriceText(""); setPriceErr(false); setASize(""); setAKind(CATS[0]); setAErr(""); setPending({ r, kind: "name" }); return; }
+    if (!r.product) { setName(""); setPriceText(""); setPriceErr(false); setASize(""); setAKind(CATS[0]); setAIcon(""); setAErr(""); setPending({ r, kind: "name" }); return; }
     const have = findSame(xs, r.product.name, r.code);
     if (m === "list" && have && have.qty > 0) { setPending({ r, kind: "have", qty: have.qty }); return; }
     addOrAsk(r, r.product.name, m);
@@ -114,15 +116,15 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
     if (pending.kind === "name") {
       const n = name.trim(); if (!n) return;
       if (!admin) { commit(pending.r, n, live.current.ask); return; }
-      const row: CatalogRow = { code: pending.r.code, name: n, brand: "", size: aSize.trim(), kind: aKind, giveBack: aGive };
+      const row: CatalogRow = { code: pending.r.code, name: n, brand: "", size: aSize.trim(), kind: aKind, giveBack: aGive, ...(aIcon ? { icon: aIcon } : {}) };
       const bad = aCat ? checkRow(row) : "";
       if (bad) { setAErr(bad); return; }
       if (aCat) onCatalog?.(row);
       // the household gets the same kind and size the catalog gets
-      commit({ ...pending.r, product: { name: n, cat: aKind as (typeof CATS)[number], icon: pickIcon(n, aKind as (typeof CATS)[number]), size: aSize.trim() } }, n, live.current.ask);
+      commit({ ...pending.r, product: { name: n, cat: aKind as (typeof CATS)[number], icon: aIcon || pickIcon(n, aKind as (typeof CATS)[number]), size: aSize.trim() } }, n, live.current.ask);
     }
     else if (pending.kind === "fix") {
-      const n = name.trim(), row: CatalogRow = { code: pending.r.code, name: n, brand: "", size: aSize.trim(), kind: aKind, giveBack: false };
+      const n = name.trim(), row: CatalogRow = { code: pending.r.code, name: n, brand: "", size: aSize.trim(), kind: aKind, giveBack: false, ...(aIcon ? { icon: aIcon } : {}) };
       const bad = checkRow(row);
       if (bad) { setAErr(bad); return; }
       onCatalog?.(row); setPending(null);
@@ -149,7 +151,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             <div><h3>New product</h3><p class="meta">Type its name once. Next time it's found instantly.</p></div>
           </div>
           <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} />
-          {admin && <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} />}
+          {admin && <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />}
           {admin && (
             <>
               <label class="ask"><input type="checkbox" checked={aCat} onChange={(e) => setACat((e.target as HTMLInputElement).checked)} /> Add to the shared catalog</label>
@@ -192,12 +194,12 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
         <form class="result" onSubmit={(e) => { e.preventDefault(); finish(true); }}>
           <div class="result-top"><span class="pic" aria-hidden="true"><Emoji e="✏️" /></span><div><h3>Fix in catalog</h3><p class="meta">Barcode {pending.r.code}. Saved for everyone after the next update.</p></div></div>
           <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label="Product name" maxLength={40} />
-          <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} />
+          <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pending.r.product?.icon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />
           <div class="two"><button class="big" type="submit" disabled={!name.trim()}>Save to catalog</button><button class="big outline" type="button" onClick={() => setPending(null)}>Cancel</button></div>
         </form>
       )}
       {admin && !pending && last?.product && (
-        <button class="link" onClick={() => { setName(last.product!.name); setASize(last.product!.size); setAKind(last.product!.cat); setAErr(""); setPending({ r: last, kind: "fix" }); }}>Fix in catalog: {last.product.name}</button>
+        <button class="link" onClick={() => { setName(last.product!.name); setASize(last.product!.size); setAKind(last.product!.cat); setAIcon(""); setAErr(""); setPending({ r: last, kind: "fix" }); }}>Fix in catalog: {last.product.name}</button>
       )}
 
       <div class={pending ? "scan-foot flow" : "scan-foot"}>
@@ -228,8 +230,9 @@ function PriceBox({ id, text, err, focus, onInput, onEnter }: { id: string; text
   );
 }
 
-function AdminFields({ kind, size, err, onKind, onSize }: { kind: string; size: string; err: string; onKind: (k: string) => void; onSize: (s: string) => void }) {
+function AdminFields({ kind, size, err, icon, onKind, onSize, onIcon }: { kind: string; size: string; err: string; icon: string; onKind: (k: string) => void; onSize: (s: string) => void; onIcon: (i: string) => void }) {
   return (
+    <>
     <div class="field-row">
       <div class="field"><label for="a-kind">Kind</label>
         <select id="a-kind" value={kind} onChange={(e) => onKind((e.target as HTMLSelectElement).value)}>{CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
@@ -237,5 +240,7 @@ function AdminFields({ kind, size, err, onKind, onSize }: { kind: string; size: 
         <input id="a-size" value={size} onInput={(e) => onSize((e.target as HTMLInputElement).value)} maxLength={30} placeholder="e.g. 150 g" aria-invalid={!!err} />
         {err && <small class="hint" role="alert">{err}</small>}</div>
     </div>
+    <IconPicker value={icon} onPick={onIcon} />
+    </>
   );
 }

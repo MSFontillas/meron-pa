@@ -1,14 +1,15 @@
 import { useMemo, useState } from "preact/hooks";
 
 import { useDialog } from "./useDialog";
-import { CATS, pesoInput, type Cat, type Item } from "../data/types";
+import { CATS, pesoInput, pickIcon, type Cat, type Item } from "../data/types";
+import { IconPicker } from "./IconPicker";
 
-export interface EditValues { name: string; cat: Cat; qty: number; unit: string; want: number; buy: number; price: string }
+export interface EditValues { name: string; cat: Cat; qty: number; unit: string; want: number; buy: number; price: string; icon: string; iconChosen: boolean }
 
 export function EditSheet({ item, listMode, onSave, onRemove, onClose }: {
   item: Item | null; listMode?: boolean; onSave: (v: EditValues) => void; onRemove?: () => void; onClose: () => void;
 }) {
-  const [v, setV] = useState<EditValues>({ name: item?.name ?? "", cat: item?.cat ?? "Food & drinks", qty: item?.qty ?? 1, unit: item?.unit ?? "", want: item?.want ?? 0, buy: item?.buy ?? 0, price: item?.price ? pesoInput(item.price) : "" });
+  const [v, setV] = useState<EditValues>({ name: item?.name ?? "", cat: item?.cat ?? "Food & drinks", qty: item?.qty ?? 1, unit: item?.unit ?? "", want: item?.want ?? 0, buy: item?.buy ?? 0, price: item?.price ? pesoInput(item.price) : "", icon: item?.icon ?? "", iconChosen: false });
   const set = (k: keyof EditValues) => (e: Event) => {
     const t = e.target as HTMLInputElement;
     setV({ ...v, [k]: k === "qty" || k === "want" || k === "buy" ? Number(t.value) : t.value });
@@ -21,6 +22,7 @@ export function EditSheet({ item, listMode, onSave, onRemove, onClose }: {
         <div class="field"><label for="f-name">Name</label><input id="f-name" value={v.name} onInput={set("name")} maxLength={40} required autoFocus={!item} /></div>
         <div class="field"><label for="f-cat">Kind</label>
           <select id="f-cat" value={v.cat} onChange={set("cat")}>{CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+        <IconPicker value={v.iconChosen || item ? v.icon : pickIcon(v.name, v.cat)} onPick={(icon) => setV({ ...v, icon, iconChosen: true })} />
         {listMode && <div class="field"><label for="f-buy">How many to buy</label>
           <input id="f-buy" type="number" min={1} max={999} inputMode="numeric" value={v.buy || ""} onInput={set("buy")} placeholder="e.g. 6" aria-describedby="f-buy-hint" />
           <small id="f-buy-hint" class="hint">Leave empty to let the app work it out from your usual amount.</small></div>}

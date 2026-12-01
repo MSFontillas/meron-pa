@@ -141,11 +141,15 @@ export function App() {
     const price = typed === "" ? null : parsePeso(typed);
     if (typed !== "" && price === null) { say("That price doesn't look right. Use numbers like 45 or 45.50."); return; }
     if (edit === "new") {
-      const t = { name: v.name, cat: v.cat, unit: v.unit, want: v.want, price: price ?? undefined };
+      const t = { name: v.name, cat: v.cat, unit: v.unit, want: v.want, price: price ?? undefined, icon: v.iconChosen ? v.icon : undefined };
       if (v.qty > 0) store.addToHome(home, list, t, fail, v.qty);
       else store.addToList(home, list, t, fail);
       say(`${v.name.trim()} added`);
-    } else if (edit) { editInList ? store.editListItem(home, edit, { ...v, price }, fail) : store.editItem(home, edit, { ...v, price }, fail); say("Saved"); }
+    } else if (edit) {
+      // a hand-picked icon on a scanned product is remembered for the household's next scan
+      if (v.iconChosen && edit.barcode) store.saveProduct(home, edit.barcode, { name: v.name.trim(), cat: v.cat, icon: v.icon, size: products?.[edit.barcode]?.size ?? "" }, fail);
+      editInList ? store.editListItem(home, edit, { ...v, price }, fail) : store.editItem(home, edit, { ...v, price }, fail); say("Saved");
+    }
     setEdit(null);
   };
 

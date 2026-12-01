@@ -11,6 +11,10 @@ describe("csv", () => {
     const r = csvProducts(HEAD + '4800016644801,"Piattos, Cheese",Jack n Jill,45 g,Food & drinks,yes\n\n');
     expect(r).toEqual([{ code: "4800016644801", name: "Piattos, Cheese", brand: "Jack n Jill", size: "45 g", kind: "Food & drinks", giveBack: true }]);
   });
+  it("reads the optional icon column; rejects an unknown icon", () => {
+    expect(csvProducts("barcode,name,brand,size,kind,give_back,icon\n4800016644801,A,,,Food & drinks,,🍦\n")[0].icon).toBe("🍦");
+    expect(() => csvProducts("barcode,name,brand,size,kind,give_back,icon\n4800016644801,A,,,Food & drinks,,x\n")).toThrow(/icon/);
+  });
   it("names the bad line", () => {
     expect(() => csvProducts(HEAD + "4800016644801,A,,,Food & drinks,\n4800016644802,B,,,Food & drinks,\n")).toThrow(/line 3.*check digit/);
     expect(() => csvProducts(HEAD + "4800016644801,,,,Food & drinks,\n")).toThrow(/line 2.*name/);
@@ -32,6 +36,9 @@ describe("buildCatalog", () => {
     const c = buildCatalog([food, beauty], []);
     expect(c["4800016644801"]).toEqual(["Piattos Cheese", "Food & drinks", "45 g", "🍟"]);
     expect(c["4809999999990"][1]).toBe("Bathroom");
+  });
+  it("csv icon wins over the guessed one", () => {
+    expect(buildCatalog([], [{ code: "4800016644801", name: "Piattos", size: "", kind: "Food & drinks", icon: "🍦" }])["4800016644801"]).toEqual(["Piattos", "Food & drinks", "", "🍦"]);
   });
   it("csv beats OFF, even across UPC/EAN spelling", () => {
     const off = { cat: "Food & drinks", products: { "0036000291452": ["Old", "", "", []] } };

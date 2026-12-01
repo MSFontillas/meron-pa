@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { mergeRows, type CatalogRow } from "../data/catalogRows";
+import { checkRow, csvProducts, mergeRows, type CatalogRow } from "../data/catalogRows";
 import { pushRows, checkToken } from "./github";
 import { enqueue, queued, flush } from "./outbox";
 
@@ -17,6 +17,19 @@ describe("mergeRows", () => {
     const a = mergeRows("", [row("4800016644801", "Old")]);
     const b = mergeRows(a, [row("4800016644801", "New"), row("4801234012342", "Corned Beef")]);
     expect(b).toContain("New"); expect(b).not.toContain("Old"); expect(b).toContain("Corned Beef");
+  });
+  it("writes the icon column and reads it back; old 6-column files still load", () => {
+    const t = mergeRows("", [{ ...row("4800016644801"), icon: "🍦" }]);
+    expect(t.split("\n")[0]).toBe("barcode,name,brand,size,kind,give_back,icon");
+    expect(csvProducts(t)[0].icon).toBe("🍦");
+    const old = csvProducts("barcode,name,brand,size,kind,give_back\n4800016644801,A,,,Food & drinks,\n");
+    expect(old[0].icon).toBeUndefined();
+    expect(mergeRows("barcode,name,brand,size,kind,give_back\n4800016644801,A,,,Food & drinks,\n", [row("4801234012342")])).toContain("4800016644801,A,,,Food & drinks,,");
+  });
+  it("rejects an icon the app has no picture for", () => {
+    expect(checkRow({ ...row("4800016644801"), icon: "🦄" })).toMatch(/icon/);
+    expect(() => csvProducts("barcode,name,brand,size,kind,give_back,icon\n4800016644801,A,,,Food & drinks,,🦄\n")).toThrow(/line 2.*icon/);
+    expect(checkRow({ ...row("4800016644801"), icon: "🍦" })).toBe("");
   });
   it("refuses a bad barcode", () => { expect(() => mergeRows("", [row("4800016644802")])).toThrow(); });
 });

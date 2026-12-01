@@ -53,6 +53,8 @@ for (const scheme of ["light", "dark"] as const) {
 
       await page.getByRole("button", { name: "Edit Lucky Me Pancit Canton" }).or(page.locator('.item-name', { hasText: "Lucky Me" })).first().click();
       await scan(page, at("edit sheet"));
+      await page.getByRole("button", { name: "Change icon" }).click();
+      await scan(page, at("edit sheet icon grid"));
       await page.keyboard.press("Escape");
 
       await page.getByRole("button", { name: "Share list" }).click();

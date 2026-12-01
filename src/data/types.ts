@@ -1,3 +1,5 @@
+import { EMOJI } from "../icons/data.ts";
+
 export const CATS = ["Food & drinks", "Laundry", "Bathroom", "Cleaning", "Baby", "Other"] as const;
 export type Cat = (typeof CATS)[number];
 
@@ -95,6 +97,17 @@ export function pickIcon(name: string, cat: Cat): string {
   }
   return best?.icon ?? CAT_ICON[cat];
 }
+
+/** True for an icon the app has a picture for (the emoji may carry the U+FE0F selector). */
+export const isBundled = (icon: string) => icon.replace(/\uFE0F/g, "") in EMOJI;
+
+/** The icon to show for a stored one: a bundled icon stays; the plain category icon or an unknown one is re-picked, so a specific name rule beats it. */
+export const keptIcon = (stored: unknown, name: string, cat: Cat) =>
+  typeof stored === "string" && stored !== CAT_ICON[cat] && isBundled(stored) ? stored : pickIcon(name, cat);
+
+/** Hand-picked icon wins; else a changed name or kind re-picks; else the item keeps its icon. */
+export const editedIcon = (item: Item, ch: { name: string; cat: Cat; icon?: string; iconChosen?: boolean }) =>
+  ch.iconChosen && ch.icon ? ch.icon : cleanName(ch.name) !== item.name || ch.cat !== item.cat ? pickIcon(ch.name, ch.cat) : item.icon;
 
 /** CSS class that tints the icon square by category (colour is never the only cue: headings name the category). */
 export const catClass = (c: Cat) => "cat-" + c.split(/[ &]/)[0].toLowerCase();

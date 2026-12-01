@@ -1,9 +1,9 @@
 // The admin's product list (data/products.csv): reading, checking and updating it.
 // Shared by the catalog build script and the in-app admin mode, so the rules cannot drift apart.
-import { CATS, LIMITS } from "./types.ts";
+import { CATS, LIMITS, isBundled } from "./types.ts";
 
-export interface CatalogRow { code: string; name: string; brand: string; size: string; kind: string; giveBack: boolean }
-export const CSV_HEAD = "barcode,name,brand,size,kind,give_back";
+export interface CatalogRow { code: string; name: string; brand: string; size: string; kind: string; giveBack: boolean; icon?: string }
+export const CSV_HEAD = "barcode,name,brand,size,kind,give_back,icon";
 
 /** Parses CSV text (BOM, quoted fields with commas/quotes/newlines, blank lines). Returns rows of {line, cells}. */
 export function parseCsv(text: string): { line: number; cells: string[] }[] {
@@ -32,11 +32,12 @@ export function validGtin(code: string): boolean {
 }
 
 /** "" when the row is fine, otherwise what is wrong with it. */
-export function checkRow(r: Pick<CatalogRow, "code" | "name" | "size" | "kind">): string {
+export function checkRow(r: Pick<CatalogRow, "code" | "name" | "size" | "kind" | "icon">): string {
   return !validGtin(r.code) ? `barcode "${r.code}" is not a valid 8, 12 or 13 digit barcode (check digit)`
     : !r.name || r.name.length > LIMITS.name ? `name must be 1-${LIMITS.name} characters`
     : !(CATS as readonly string[]).includes(r.kind) ? `kind "${r.kind}" must be one of: ${CATS.join(", ")}`
-    : r.size.length > LIMITS.size ? `size must be at most ${LIMITS.size} characters` : "";
+    : r.size.length > LIMITS.size ? `size must be at most ${LIMITS.size} characters`
+    : r.icon && !isBundled(r.icon) ? `icon "${r.icon}" is not one of the app's icons` : "";
 }
 
 /** Turns CSV text into validated rows; throws one Error naming every bad line. */
@@ -49,7 +50,7 @@ export function csvProducts(text: string): CatalogRow[] {
   const bad: string[] = [], out: CatalogRow[] = [];
   for (const { line, cells } of rows) {
     const get = (n: string) => (at(n) < 0 ? "" : (cells[at(n)] ?? "").trim());
-    const r = { code: get("barcode"), name: get("name"), brand: get("brand"), size: get("size"), kind: get("kind"), giveBack: get("give_back").toLowerCase() === "yes" };
+    const r = { code: get("barcode"), name: get("name"), brand: get("brand"), size: get("size"), kind: get("kind"), giveBack: get("give_back").toLowerCase() === "yes", ...(get("icon") ? { icon: get("icon") } : {}) };
     const err = checkRow(r);
     if (err) bad.push(`products.csv line ${line}: ${err}`); else out.push(r);
   }
@@ -58,7 +59,7 @@ export function csvProducts(text: string): CatalogRow[] {
 }
 
 const quote = (s: string) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-const toLine = (r: CatalogRow) => [r.code, r.name, r.brand, r.size, r.kind, r.giveBack ? "yes" : ""].map(quote).join(",");
+const toLine = (r: CatalogRow) => [r.code, r.name, r.brand, r.size, r.kind, r.giveBack ? "yes" : "", r.icon ?? ""].map(quote).join(",");
 
 /** Adds `add` to the CSV text: a row with the same barcode is replaced, new ones go at the end. Refuses bad rows. */
 export function mergeRows(text: string, add: CatalogRow[]): string {

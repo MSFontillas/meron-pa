@@ -8,8 +8,7 @@ import {
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { appCheckKey, firebaseConfig, useEmulator } from "../config";
 import { reachable } from "./net";
-import { CATS, CAT_ICON, LIMITS, cleanName, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
-import { EMOJI } from "../icons/data";
+import { CATS, LIMITS, cleanName, editedIcon, keptIcon, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
 
 let db: Firestore;
 let auth: Auth;
@@ -63,9 +62,7 @@ function toItem(id: string, d: Record<string, unknown>): Item | null {
   const cat = (CATS as readonly string[]).includes(d.cat as string) ? (d.cat as Cat) : "Other";
   return {
     id, name: d.name, cat, qty: d.qty,
-    // A specific bundled icon saved with the item (from the catalog or chosen by hand) stays; a plain category icon or an
-    // unknown one is re-picked from the name, so older items pick up newer icon rules.
-    icon: typeof d.icon === "string" && d.icon !== CAT_ICON[cat] && d.icon.replace(/\uFE0F/g, "") in EMOJI ? d.icon : pickIcon(d.name, cat),
+    icon: keptIcon(d.icon, d.name, cat), // older items pick up newer icon rules
     unit: typeof d.unit === "string" ? d.unit : "",
     onList: d.onList === true, inBasket: d.inBasket === true,
     barcode: typeof d.barcode === "string" ? d.barcode : undefined,
@@ -146,7 +143,7 @@ export function putAway(home: string, basket: Item[], fail: Fail): void {
   b.commit().catch(fail);
 }
 
-export function editItem(home: string, item: Item, ch: { name: string; cat: Cat; qty: number; unit: string; want: number; price: number | null }, fail: Fail): void {
+export function editItem(home: string, item: Item, ch: { name: string; cat: Cat; qty: number; unit: string; want: number; price: number | null; icon?: string; iconChosen?: boolean }, fail: Fail): void {
   const qty = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.qty)));
   const want = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.want || 0)));
   updateDoc(itemRef(home, item.id), {
@@ -156,7 +153,7 @@ export function editItem(home: string, item: Item, ch: { name: string; cat: Cat;
     ...(ch.price === null ? (item.price ? { price: deleteField(), priceAt: deleteField() } : {}) : ch.price !== item.price ? priceFields(ch.price) : {}),
     name: cleanName(ch.name) || item.name, cat: ch.cat, qty, unit: ch.unit.slice(0, LIMITS.unit),
     onList: qty === 0 ? true : item.onList, // nothing left at home: it goes on the list
-    icon: pickIcon(ch.name, ch.cat), ...stamp(),
+    icon: editedIcon(item, ch), ...stamp(),
   }).catch(fail);
 }
 
@@ -172,12 +169,12 @@ export function setPrice(home: string, item: Item, price: number | null, fail: F
 }
 
 /** List editor: what to buy, the price, and the name or kind. Blank buy = back to automatic. */
-export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; price: number | null }, fail: Fail): void {
+export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; price: number | null; icon?: string; iconChosen?: boolean }, fail: Fail): void {
   const buy = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.buy || 0)));
   updateDoc(itemRef(home, item.id), {
     ...(buy ? { buy } : item.buy ? { buy: deleteField() } : {}),
     ...(ch.price === null ? (item.price ? { price: deleteField(), priceAt: deleteField() } : {}) : ch.price !== item.price ? priceFields(ch.price) : {}),
-    name: cleanName(ch.name) || item.name, cat: ch.cat, icon: pickIcon(ch.name, ch.cat), ...stamp(),
+    name: cleanName(ch.name) || item.name, cat: ch.cat, icon: editedIcon(item, ch), ...stamp(),
   }).catch(fail);
 }
 

@@ -69,7 +69,7 @@ export function buildCatalog(mirrors, csv) {
   for (const r of csv) { // admin rows replace OFF, even when OFF spells the barcode with another leading zero
     for (const c of codeVariants(r.code)) delete cat[c];
     const name = cleanName(r.name);
-    cat[r.code] = row(name, r.kind, normalizeSize(r.size), iconFor(name, r.kind));
+    cat[r.code] = row(name, r.kind, normalizeSize(r.size), r.icon || iconFor(name, r.kind));
   }
   return cat;
 }

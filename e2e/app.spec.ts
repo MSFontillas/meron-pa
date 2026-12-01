@@ -466,6 +466,26 @@ test("optional prices: tick box, price card, list total, edit sheet, undo", asyn
   await expect(page.getByLabel("Ask for price on each scan")).toBeChecked(); // remembered
 });
 
+test("pick an icon by hand: At Home edit, kept after reload; the list editor has the picker", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Mega Stick", 1);
+  await expect(card(page, "Mega Stick").locator(".pic .ico")).not.toHaveAttribute("data-icon", "🍦");
+  await card(page, "Mega Stick").locator(".item-name").click();
+  await page.getByRole("button", { name: "Change icon" }).click();
+  await expect(page.getByRole("radiogroup", { name: "Icon" }).getByRole("radio")).toHaveCount(40);
+  await page.getByRole("radio", { name: "Ice cream" }).click();
+  await expect(page.getByRole("radiogroup", { name: "Icon" })).toHaveCount(0); // picking closes the grid
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(card(page, "Mega Stick").locator(".pic .ico")).toHaveAttribute("data-icon", "🍦");
+  await page.reload();
+  await expect(card(page, "Mega Stick").locator(".pic .ico")).toHaveAttribute("data-icon", "🍦");
+
+  await swipe(page, card(page, "Mega Stick"), "right"); // ran out: on the list
+  await nav(page, "List").click();
+  await page.locator('.check[data-edit="Mega Stick"]').click();
+  await expect(page.getByRole("button", { name: "Change icon" })).toBeVisible();
+});
+
 test("admin: a name typed while scanning is sent to the shared catalog", async ({ page }) => {
   const puts: string[] = [];
   await page.route("https://api.github.com/**", (r) => {
@@ -487,6 +507,8 @@ test("admin: a name typed while scanning is sent to the shared catalog", async (
   await expect(page.getByRole("heading", { name: "New product" })).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Product name").fill("Ube jam");
   await page.getByLabel("Size, optional").fill("340 g");
+  await page.getByRole("button", { name: "Change icon" }).click();
+  await page.getByRole("radio", { name: "Jar" }).click();
   await expect(page.getByLabel("Add to the shared catalog")).toBeChecked();
   await page.getByRole("button", { name: "Add to At Home" }).click();
 
@@ -494,7 +516,7 @@ test("admin: a name typed while scanning is sent to the shared catalog", async (
   await expect(page.getByText("1 product waiting")).toBeVisible();
   await page.getByRole("button", { name: "Send now" }).click();
   await expect(page.getByText(/Sent 1/)).toBeVisible();
-  expect(Buffer.from(JSON.parse(puts[0]).content, "base64").toString()).toContain("4809012090124,Ube jam");
+  expect(Buffer.from(JSON.parse(puts[0]).content, "base64").toString()).toContain("4809012090124,Ube jam,,340 g,Food & drinks,yes,🫙");
 
   await page.getByRole("button", { name: "Sign out of admin" }).click();
   await expect(page.getByRole("button", { name: /^Admin/ })).toHaveCount(0);
