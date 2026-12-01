@@ -28,7 +28,10 @@ button { cursor: pointer }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; line-height: 1.15 }
 p { margin: 0 }
 
-.app { height: 100%; height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding-top: env(safe-area-inset-top, 0px) }
+:root { --z: 1 }
+:root[data-size=s] { --z: .9 }
+:root[data-size=xs] { --z: .8 }
+.app { zoom: var(--z); height: 100%; height: calc(100dvh / var(--z)); display: flex; flex-direction: column; max-width: calc(560px / var(--z)); margin: 0 auto; padding-top: env(safe-area-inset-top, 0px) }
 .top { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px max(18px, env(safe-area-inset-left, 0px)) 6px max(18px, env(safe-area-inset-right, 0px)) }
 .top h1 { font-size: clamp(1.4rem, 6.5vw, 1.75rem) }
 .top-btn { border: 2px solid var(--field-line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 0.9375rem }
@@ -174,3 +177,6 @@ p { margin: 0 }
 .price-edit input { width: 6.5em; font-size: 1.125rem; padding: 8px 12px; min-height: 44px; border-radius: 14px; border: 2px solid var(--field-line); background: var(--surface); color: var(--ink) }
 .price-edit input[aria-invalid="true"] { border-color: var(--tomato) }
 .price-edit .hint { flex-basis: 100% }
+
+.opts { border: 0; padding: 0; margin: 0; display: grid; gap: 2px }
+.opts legend { font-weight: 700; padding: 0 6px }

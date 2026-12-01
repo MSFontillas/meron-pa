@@ -59,6 +59,10 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, at("share sheet"));
       await page.keyboard.press("Escape");
 
+      await page.getByRole("button", { name: "Settings" }).click();
+      await scan(page, at("settings sheet"));
+      await page.keyboard.press("Escape");
+
       await page.getByRole("button", { name: "Check stock before shopping" }).click();
       await page.getByRole("button", { name: /^Stop/ }).waitFor();
       await scan(page, at("stock check item"));

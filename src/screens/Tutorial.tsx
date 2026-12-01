@@ -8,6 +8,8 @@ import { useDialog } from "./useDialog";
 const KEY = "tutorialSeen";
 export function tutorialSeen(): boolean { try { return localStorage.getItem(KEY) === "1"; } catch { return true; } }
 
+export function forgetTutorial() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
+
 const sample = (id: string, name: string, icon: string, qty: number): Item =>
   ({ id, name, icon, cat: "Food & drinks", qty, unit: "", onList: false, inBasket: false });
 

@@ -11,6 +11,8 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
   const [pricing, setPricing] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [bad, setBad] = useState(false);
+  // Fast taps on − / + would each read the same stale count before the save comes back; count from what was tapped.
+  const [tapped, setTapped] = useState<Record<string, number>>({});
   const closed = useRef(false); // Enter, Escape or Skip already closed it: the blur that follows must not save again
   const close = () => { closed.current = true; setPricing(null); };
   const openPrice = (i: Item) => { closed.current = false; setPricing(i.id); setText(i.price ? pesoInput(i.price) : ""); setBad(false); };
@@ -32,7 +34,8 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
   const unpriced = toBuy.filter((i) => !i.price).length;
   // The box ticks the item into the basket; the name opens the full editor; − / + and the ₱ chip change it in place.
   const row = (i: Item) => {
-    const k = buyCount(i) || 1;
+    const t = tapped[i.id], k = t !== undefined && i.buy !== t ? t : buyCount(i) || 1;
+    const buy = (n: number) => { setTapped({ ...tapped, [i.id]: n }); onBuy?.(i, n); };
     return (
       <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕"><div class={i.inBasket ? "check-row got" : "check-row"}>
         <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
@@ -52,9 +55,9 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
           : <button class="chip" onClick={() => openPrice(i)} aria-label={i.price ? `Price of ${i.name}: ${priceText(i)}. Change` : `Add price for ${i.name}`}>{i.price ? priceText(i) : "Add price"}</button>)}
         {onBuy && (
           <div class="stepper" role="group" aria-label={`How many ${i.name} to buy`}>
-            <button onClick={() => onBuy(i, k - 1)} disabled={k <= 1} aria-label={`One less ${i.name}`}>−</button>
+            <button onClick={() => buy(k - 1)} disabled={k <= 1} aria-label={`One less ${i.name}`}>−</button>
             <output aria-live="polite">{k}</output>
-            <button onClick={() => onBuy(i, k + 1)} aria-label={`One more ${i.name}`}>+</button>
+            <button onClick={() => buy(k + 1)} aria-label={`One more ${i.name}`}>+</button>
           </div>
         )}
       </div></Swipe>

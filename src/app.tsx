@@ -4,7 +4,6 @@ import { isFreshHome, getHomeId, setHomeId, getPrevHomeId, newHomeId, shareLink,
 import * as store from "./data/store";
 import { codeVariants, lookupBarcode } from "./data/lookup";
 import { lookupCatalog } from "./data/catalog";
-import { toggleTheme } from "./theme";
 import { within } from "./data/net";
 import { prefetchDecoder } from "./scan/prefetch";
 import { parsePeso, peso, pickIcon, type Item, type Product } from "./data/types";
@@ -12,7 +11,7 @@ import { AtHome } from "./screens/AtHome";
 import { List } from "./screens/List";
 import { Scan, type ScanResult } from "./screens/Scan";
 import { saveScanMode, type Where } from "./data/prefs";
-import { Tutorial, tutorialSeen } from "./screens/Tutorial";
+import { Tutorial, tutorialSeen, forgetTutorial } from "./screens/Tutorial";
 import { Lazy } from "./screens/Lazy";
 import { EditSheet, JoinSheet, type EditValues } from "./screens/Sheets";
 import { getToken, setToken, queued, enqueue, flush } from "./admin/outbox";
@@ -24,13 +23,13 @@ export function App() {
   const [ready, setReady] = useState<"loading" | "ok" | "offline">("loading");
   const [home, setHome] = useState(() => getHomeId());
   const [items, setItems] = useState<Item[] | null>(null);
-  const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches));
   const [products, setProducts] = useState<Record<string, Product> | null>(null);
   const sizes = useMemo(() => Object.fromEntries(Object.entries(products ?? {}).filter(([, p]) => p.size).map(([c, p]) => [c, p.size])), [products]);
   const [tab, setTab] = useState<Tab>("home");
   const [edit, setEdit] = useState<Item | "new" | null>(null);
   const [editInList, setEditInList] = useState(false); // opened from the shopping list: buy count, not at-home count
   const [sharing, setSharing] = useState(false);
+  const [settings, setSettings] = useState(false);
   const [joinId, setJoinId] = useState<string | null>(() => joinIdFromHash(location.hash));
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const [checking, setChecking] = useState(false);
@@ -158,14 +157,14 @@ export function App() {
   };
 
   // Behind a dialog nothing can be reached by keyboard or screen reader.
-  const modal = !!(adminOpen || edit || sharing || checking || (joinId && joinId !== home) || tutorial);
+  const modal = !!(adminOpen || edit || sharing || settings || checking || (joinId && joinId !== home) || tutorial);
   const bg = modal ? { inert: true } : {};
   return (
     <div class="app">
       <header class="top" {...bg}>
         <h1>{title}</h1>
         <div class="top-row">
-          <button class="theme-btn" aria-label="Switch light or dark mode" onClick={() => setIsDark(toggleTheme())}>{isDark ? "☀️" : "🌙"}</button>
+          <button class="theme-btn" aria-label="Settings" onClick={() => setSettings(true)}><span aria-hidden="true">⚙️</span></button>
           {token && <button class="top-btn" onClick={() => setAdminOpen(true)}>Admin{waiting > 0 ? ` (${waiting})` : ""}</button>}
           <button class="top-btn" onClick={() => setSharing(true)}>Share list</button>
         </div>
@@ -200,6 +199,8 @@ export function App() {
       {sharing && <Lazy load={() => import("./screens/ShareSheet").then((m) => m.ShareSheet)} link={shareLink(home)} onClose={() => setSharing(false)}
         onNewList={() => { const id = newHomeId(); setHomeId(id); setHome(id); setSharing(false); say("New empty list started"); }}
         onBack={getPrevHomeId() ? () => { const id = getPrevHomeId()!; setHomeId(id); setHome(id); setSharing(false); say("Back on your previous list"); } : undefined} />}
+      {settings && <Lazy load={() => import("./screens/SettingsSheet").then((m) => m.SettingsSheet)} onClose={() => setSettings(false)}
+        onDemo={() => { forgetTutorial(); setSettings(false); setTutorial(true); }} />}
       {joinId && joinId !== home && <JoinSheet myCount={list.length} onJoin={join} onCancel={() => { setJoinId(null); clearHash(); }} />}
       <div class={toast ? "toast" : "toast sr"}>
         <span role="status">{toast?.msg}</span>{toast?.undo && <button class="toast-undo" onClick={toast.undo}>Undo</button>}

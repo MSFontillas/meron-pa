@@ -598,3 +598,51 @@ test("list row: − / + and the price chip change it in place; ask-price on tick
   await ask.fill("13.50"); await ask.press("Enter");
   await expect(listRow(page, "Eggs").locator(".chip")).toHaveText("₱13.50 each · ₱40.50");
 });
+
+test("settings: theme, display size, ask price, practice demo", async ({ page }) => {
+  await open(page);
+  const gear = page.getByRole("button", { name: "Settings" });
+  await gear.click();
+  const dlg = page.getByRole("dialog", { name: "Settings" });
+  await expect(dlg).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dlg).toHaveCount(0);
+  await expect(gear).toBeFocused();
+
+  const html = page.locator("html");
+  await gear.click();
+  await dlg.getByRole("radio", { name: "Dark" }).check();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await gear.click();
+  await dlg.getByRole("radio", { name: "Match phone" }).check();
+  await expect(html).not.toHaveAttribute("data-theme", /.*/);
+  await dlg.getByRole("button", { name: "Done" }).click();
+
+  // Rows fully inside the viewport: more at Smallest (getBoundingClientRect is post-zoom).
+  for (let i = 0; i < 12; i++) await addByHand(page, `Item ${i}`, 0);
+  await nav(page, "List").click();
+  const visibleRows = () => page.locator(".check-row").evaluateAll((rs) => rs.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight - 90; }).length);
+  const std = await visibleRows();
+  await gear.click();
+  await dlg.getByRole("radio", { name: "Smallest" }).check();
+  await expect(html).toHaveAttribute("data-size", "xs");
+  await dlg.getByRole("button", { name: "Done" }).click();
+  expect(await visibleRows()).toBeGreaterThan(std);
+  await page.reload();
+  await expect(html).toHaveAttribute("data-size", "xs");
+
+  await gear.click();
+  await dlg.getByLabel("Ask for price on each scan").check();
+  await dlg.getByRole("button", { name: "Done" }).click();
+  await nav(page, "Scan").click();
+  await expect(page.getByLabel("Ask for price on each scan")).toBeChecked();
+
+  await gear.click();
+  await dlg.getByRole("radio", { name: "Standard" }).check();
+  await expect(html).not.toHaveAttribute("data-size", /.*/);
+  await dlg.getByRole("button", { name: "Show the practice demo again" }).click();
+  await expect(page.getByRole("heading", { name: "Check stock" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+});

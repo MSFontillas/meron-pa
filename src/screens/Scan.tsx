@@ -51,6 +51,8 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   const stop = () => { stopRef.current?.(); stopRef.current = null; };
   useEffect(() => { void start(); return () => { alive.current = false; stop(); }; }, []); // camera opens on its own
 
+  useEffect(() => { const f = () => setAskState(savedAsk()); addEventListener("askchange", f); return () => removeEventListener("askchange", f); }, []);
+
   const setMode = (m: Where) => { setModeState(m); saveScanMode(m); };
 
   const setAsk = (v: boolean) => { setAskState(v); saveAsk(v); };
@@ -208,7 +210,6 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
         <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> Ask for price on each scan</label>
         <button class="link" onClick={onManual}>No barcode? Add it by hand</button>
         <p class="hint">Got a share QR from someone at home? Point the camera at it.</p>
-        <p class="meta">Product data: <a href="https://github.com/MSFontillas/meron-pa/blob/main/data/README.md" target="_blank" rel="noopener noreferrer">Open Food Facts contributors (ODbL) and Meron Pa?</a></p>
       </div>
     </>
   );
