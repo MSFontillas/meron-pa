@@ -168,9 +168,10 @@ export function App() {
     <div class="app">
       <header class="top" {...bg}>
         <h1>{title}</h1>
+        <span class="hd-deco" aria-hidden="true" />
         <div class="top-row">
           {token && <button class="hd-ic" aria-label={`Admin${waiting > 0 ? ` (${waiting})` : ""}`} onClick={() => setAdminOpen(true)}><UiIcon n="admin" />{waiting > 0 && <span class="dot" aria-hidden="true">{waiting}</span>}</button>}
-          <button class="hd-ic" aria-label="Share list" onClick={() => setSharing(true)}><UiIcon n="share" /></button>
+          <button class="share-btn" aria-label="Share list" onClick={() => setSharing(true)}><UiIcon n="share" />Share<span class="share-more"> list</span></button>
           <button class="hd-ic" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
         </div>
       </header>

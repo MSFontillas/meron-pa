@@ -53,7 +53,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
               <button class="link" onMouseDown={(e) => e.preventDefault()} onClick={close}>Skip</button>
               {bad && <small id={`pe-${i.id}`} class="hint" role="alert">Use numbers like 45 or 45.50.</small>}
             </div>
-          : <button class="chip" onClick={() => openPrice(i)} aria-label={i.price ? `Price of ${i.name}: ${priceText(i)}. Change` : `Add price for ${i.name}`}>{i.price ? priceText(i) : "Add price"}</button>)}
+          : <button class={i.price ? "chip" : "chip chip-add"} onClick={() => openPrice(i)} aria-label={i.price ? `Price of ${i.name}: ${priceText(i)}. Change` : `Add price for ${i.name}`}>{i.price ? priceText(i) : <><span aria-hidden="true">₱ </span>Add price</>}</button>)}
         {onBuy && (
           <div class="stepper" role="group" aria-label={`How many ${i.name} to buy`}>
             <button onClick={() => buy(k - 1)} disabled={k <= 1} aria-label={`One less ${i.name}`}>−</button>
