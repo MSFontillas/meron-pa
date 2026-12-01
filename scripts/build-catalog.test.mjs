@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalog, cleanSize, csvProducts, iconFor, junkName, parseCsv, validGtin } from "./build-catalog.mjs";
+import { buildCatalog, cleanSize, csvProducts, iconFor, junkName, learnBrandIcons, parseCsv, validGtin } from "./build-catalog.mjs";
 
 const HEAD = "barcode,name,brand,size,kind,give_back\n";
 describe("csv", () => {
@@ -64,5 +64,20 @@ describe("iconFor", () => {
     const cat = buildCatalog([{ cat: "Food & drinks", products: { "4800016644801": ["Piattos", "", "40 g", []], "4800016644818": ["Mystery", "", "", []] } }], []);
     expect(cat["4800016644801"][3]).toBe("🍟");
     expect(cat["4800016644818"]).toHaveLength(3);
+  });
+});
+
+describe("learnBrandIcons", () => {
+  it("lends a brand's clear majority icon to its generic products only", () => {
+    const cat = {}, brandOf = {};
+    for (let i = 0; i < 6; i++) { cat[`a${i}`] = ["Selecta x", "Food & drinks", "", "🍦"]; brandOf[`a${i}`] = "selecta"; }
+    cat.g = ["Selecta Cornetto", "Food & drinks", ""]; brandOf.g = "selecta";
+    cat.s = ["Selecta Fresh milk", "Food & drinks", "", "🥛"]; brandOf.s = "selecta";
+    cat.f = ["Fewbrand thing", "Food & drinks", ""]; brandOf.f = "few";
+    cat.f1 = ["Fewbrand a", "Food & drinks", "", "🍬"]; brandOf.f1 = "few";
+    learnBrandIcons(cat, brandOf);
+    expect(cat.g[3]).toBe("🍦"); // 6 of 7 is over 85%
+    expect(cat.s[3]).toBe("🥛"); // never overridden
+    expect(cat.f).toHaveLength(3); // too few products to learn from
   });
 });

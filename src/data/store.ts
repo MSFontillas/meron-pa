@@ -8,7 +8,7 @@ import {
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { appCheckKey, firebaseConfig, useEmulator } from "../config";
 import { reachable } from "./net";
-import { CATS, LIMITS, cleanName, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
+import { CATS, CAT_ICON, LIMITS, cleanName, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
 import { EMOJI } from "../icons/data";
 
 let db: Firestore;
@@ -63,8 +63,9 @@ function toItem(id: string, d: Record<string, unknown>): Item | null {
   const cat = (CATS as readonly string[]).includes(d.cat as string) ? (d.cat as Cat) : "Other";
   return {
     id, name: d.name, cat, qty: d.qty,
-    // A bundled icon picked when the item was saved (possibly from the catalog) stays; anything else is re-derived from the name.
-    icon: typeof d.icon === "string" && d.icon.replace(/\uFE0F/g, "") in EMOJI ? d.icon : pickIcon(d.name, cat),
+    // A specific bundled icon saved with the item (from the catalog or chosen by hand) stays; a plain category icon or an
+    // unknown one is re-picked from the name, so older items pick up newer icon rules.
+    icon: typeof d.icon === "string" && d.icon !== CAT_ICON[cat] && d.icon.replace(/\uFE0F/g, "") in EMOJI ? d.icon : pickIcon(d.name, cat),
     unit: typeof d.unit === "string" ? d.unit : "",
     onList: d.onList === true, inBasket: d.inBasket === true,
     barcode: typeof d.barcode === "string" ? d.barcode : undefined,

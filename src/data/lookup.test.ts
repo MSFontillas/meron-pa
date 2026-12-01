@@ -155,3 +155,15 @@ describe("pickIcon: newer product kinds", () => {
     expect(pickIcon("Joy dishwashing liquid", "Cleaning")).toBe("🧽");
   });
 });
+
+describe("pickIcon: right aisle only", () => {
+  it("household words skip food and food words skip household goods", () => {
+    expect(pickIcon("TC matcha powder", "Food & drinks")).toBe("🍽️");
+    expect(pickIcon("Joy chocolate wafer", "Food & drinks")).toBe("🍫");
+    expect(pickIcon("Happy Diaper Pants", "Food & drinks")).toBe("🍼"); // clear words count anywhere
+    expect(pickIcon("Coffee and honey creme oil", "Bathroom")).toBe("🧴");
+    expect(pickIcon("Surf powder", "Laundry")).toBe("🧺");
+    expect(pickIcon("Nestogen milk", "Baby")).toBe("🥛");
+    expect(pickIcon("Pampers diapers", "Baby")).toBe("🍼");
+  });
+});

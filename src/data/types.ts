@@ -56,10 +56,10 @@ const ICONS: [string[], string][] = [
   [["toothpaste", "toothbrush", "colgate", "closeup"], "🪥"], [["shampoo", "conditioner", "sunsilk", "palmolive", "head & shoulders", "creamsilk"], "🧴"],
   [["soap", "safeguard", "dove", "body wash", "lifebuoy", "kojie"], "🧼"], [["tissue", "toilet paper", "napkin"], "🧻"],
   [["detergent", "downy", "fabric", "surf", "ariel", "tide", "breeze", "labada", "powder"], "🧺"], [["bleach", "zonrox", "disinfect", "lysol", "domex", "toilet cleaner"], "🧪"],
-  [["dishwash", "joy", "sponge", "scrub"], "🧽"], [["trash", "garbage"], "🗑️"], [["diaper", "pampers", "eq dry", "huggies", "wipes"], "🍼"],
-  [["rice", "bigas", "jasmine"], "🍚"], [["noodle", "pancit", "canton", "lucky me", "ramen", "pasta", "spaghetti"], "🍜"], [["egg", "itlog"], "🥚"],
+  [["dishwash", "dishwashing", "joy", "sponge", "scrub"], "🧽"], [["trash", "garbage"], "🗑️"], [["diaper", "pampers", "eq dry", "huggies", "wipes"], "🍼"],
+  [["rice", "bigas", "jasmine"], "🍚"], [["noodle", "pancit", "canton", "lucky me", "ramen", "ramyun", "ramyeon", "pasta", "spaghetti"], "🍜"], [["egg", "itlog"], "🥚"],
   [["milk", "gatas", "alaska", "bear brand", "milo", "nestogen"], "🥛"], [["coffee", "kape", "nescafe", "kopiko", "great taste"], "☕"], [["tea", "lipton"], "🍵"],
-  [["tuna", "sardine", "mackerel", "corned", "spam", "luncheon", "canned", "ligo", "555", "century"], "🥫"], [["soy", "toyo", "vinegar", "suka", "patis", "ketchup", "sauce", "mayo", "oyster"], "🫙"],
+  [["tuna", "sardine", "mackerel", "corned", "spam", "luncheon", "canned", "ligo", "555", "century"], "🥫"], [["soy", "toyo", "vinegar", "suka", "patis", "ketchup", "sauce", "mayo", "oyster", "dressing"], "🫙"],
   [["oil", "mantika", "minola", "baguio"], "🫗"], [["sugar", "asukal", "salt", "asin", "flour", "harina"], "🧂"], [["bread", "pandesal", "tinapay", "loaf"], "🍞"],
   [["biscuit", "cracker", "cookie", "skyflakes", "oreo", "wafer", "snack"], "🍪"], [["soda", "coke", "sprite", "royal", "pepsi", "c2", "water", "mineral"], "🥤"],
   [["chicken", "manok", "pork", "baboy", "beef", "baka", "hotdog", "tocino", "longganisa", "meat"], "🍗"], [["fish", "bangus", "tilapia", "isda", "shrimp", "hipon"], "🐟"],
@@ -67,13 +67,24 @@ const ICONS: [string[], string][] = [
 ];
 
 const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\d])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ & /g, " ?& ?")}(?:s|es)?(?![\\p{L}\\d])`, "giu");
-const COMPILED = ICONS.map(([ws, icon]) => ({ icon, res: ws.map(wordRe) }));
+const COMPILED = ICONS.map(([ws, icon]) => ({ icon, ws, res: ws.map(wordRe) }));
 const NEG_BEFORE = /(?:^|[^\p{L}])(?:no|zero|non|without|walang|sans|less)[\s-]*$/iu;
 const NEG_AFTER = /^[\s-]*(?:free|less)(?![\p{L}])/iu;
 
+// Words that mean different things in different aisles count only in their own aisle ("matcha powder" is not laundry,
+// "body oil" is not cooking oil). Clear words (diaper, tissue, soap) count anywhere: the food database also lists non-food.
+const AISLE: Record<string, Cat[]> = { powder: ["Laundry"], joy: ["Cleaning"], oil: ["Food & drinks"], milk: ["Food & drinks", "Baby"], cream: ["Food & drinks"] };
+const HOUSEHOLD = new Set(["🧺", "🧴", "🧼", "🪥", "🧻", "🧪", "🧽", "🗑️", "🍼"]);
+// Laundry, bathroom and cleaning goods never get a food icon ("coffee scrub", "honey shampoo").
+const HOUSE_AISLES = new Set<Cat>(["Laundry", "Bathroom", "Cleaning"]);
+/** For borrowed icons (brand learning): household icons stay off food and food icons off household goods. */
+export const iconFits = (icon: string, cat: Cat) =>
+  cat === "Food & drinks" ? !HOUSEHOLD.has(icon) : cat === "Baby" || cat === "Other" ? true : HOUSEHOLD.has(icon);
+
 export function pickIcon(name: string, cat: Cat): string {
   let best: { at: number; icon: string } | null = null;
-  for (const { icon, res } of COMPILED) for (const re of res) {
+  for (const { icon, res, ws } of COMPILED) if (!HOUSE_AISLES.has(cat) || HOUSEHOLD.has(icon)) for (const [k, re] of res.entries()) {
+    if (AISLE[ws[k]] && !AISLE[ws[k]].includes(cat)) continue;
     re.lastIndex = 0;
     for (const m of name.matchAll(re)) {
       const at = m.index ?? 0;

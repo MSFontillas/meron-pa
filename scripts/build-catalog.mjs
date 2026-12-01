@@ -3,7 +3,7 @@
 // The icon is picked here once (name words, then OFF category tags) and only written when it beats the plain category icon.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cleanName, normalizeSize, pickIcon, CAT_ICON } from "../src/data/types.ts";
+import { cleanName, normalizeSize, pickIcon, CAT_ICON, iconFits as fitsKind } from "../src/data/types.ts";
 import { guessCat, codeVariants } from "../src/data/lookup.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -41,16 +41,31 @@ export function iconFor(name, kind, tags = []) {
 }
 const row = (name, kind, size, icon) => (icon === CAT_ICON[kind] ? [name, kind, size] : [name, kind, size, icon]);
 
+/** A brand whose products mostly share one icon (Selecta: ice cream) lends it to its products with no telling name.
+ * Needs at least 5 products with an icon and an 85% majority; only fills generic rows, never overrides. */
+export function learnBrandIcons(cat, brandOf) {
+  const votes = {};
+  for (const [code, r] of Object.entries(cat)) if (r[3] && brandOf[code]) (votes[brandOf[code]] ??= {})[r[3]] = (votes[brandOf[code]][r[3]] ?? 0) + 1;
+  for (const [code, r] of Object.entries(cat)) {
+    const v = !r[3] && votes[brandOf[code]];
+    if (!v) continue;
+    const total = Object.values(v).reduce((a, b) => a + b, 0), [icon, n] = Object.entries(v).sort((a, b) => b[1] - a[1])[0];
+    if (total >= 5 && n / total >= 0.85 && fitsKind(icon, r[1])) cat[code] = [...r.slice(0, 3), icon];
+  }
+}
+
 /** mirrors: [{cat, products: { code: [name, brand, quantity, tags] }}] in precedence order. */
 export function buildCatalog(mirrors, csv) {
-  const cat = {};
+  const cat = {}, brandOf = {};
   for (const m of mirrors) for (const [code, [nm, brand, qty, tags]] of Object.entries(m.products)) {
     if (codeVariants(code).some((c) => c in cat) || junkName(nm?.trim(), code)) continue;
     const name = cleanName(brand && !nm.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${nm}` : nm);
     if (junkName(name, code)) continue;
     const kind = guessCat(m.cat, tags);
     cat[code] = row(name, kind, cleanSize(qty), iconFor(name, kind, tags));
+    if (brand) brandOf[code] = brand.trim().toLowerCase();
   }
+  learnBrandIcons(cat, brandOf);
   for (const r of csv) { // admin rows replace OFF, even when OFF spells the barcode with another leading zero
     for (const c of codeVariants(r.code)) delete cat[c];
     const name = cleanName(r.name);
