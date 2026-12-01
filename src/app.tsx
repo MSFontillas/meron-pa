@@ -3,7 +3,7 @@ import { APP_NAME } from "./config";
 import { isFreshHome, getHomeId, setHomeId, getPrevHomeId, newHomeId, shareLink, joinIdFromHash } from "./data/home";
 import * as store from "./data/store";
 import { codeVariants, lookupBarcode } from "./data/lookup";
-import { lookupCatalog } from "./data/catalog";
+import { lookupCatalog, prefetchCatalog } from "./data/catalog";
 import { within } from "./data/net";
 import { prefetchDecoder } from "./scan/prefetch";
 import { parsePeso, peso, pickIcon, type Item, type Product } from "./data/types";
@@ -55,7 +55,7 @@ export function App() {
     within(store.initStore(), 12000).then(() => setReady("ok"), () => setReady("offline"));
   };
   useEffect(boot, []);
-  useEffect(() => { if (ready === "ok") prefetchDecoder(); }, [ready]);
+  useEffect(() => { if (ready === "ok") { prefetchDecoder(); prefetchCatalog(); } }, [ready]);
 
   useEffect(() => {
     if (ready !== "ok") return;

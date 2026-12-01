@@ -2,7 +2,7 @@ import { codeVariants } from "./lookup";
 import { CATS, pickIcon, type Cat, type Product } from "./types";
 
 // The app's own product list (public/catalog.json, built from the Open Food Facts mirror plus data/products.csv).
-// Fetched once on first scan; the service worker keeps it for offline use. { barcode: [name, kind, size] }
+// Fetched once, soon after the app opens (or on the first scan); the service worker keeps it for offline use. { barcode: [name, kind, size] }
 type Catalog = Record<string, [string, string, string]>;
 let cache: Promise<Catalog> | null = null;
 
@@ -23,3 +23,10 @@ export async function lookupCatalog(code: string, fetchFn: typeof fetch = fetch)
 }
 
 export const resetCatalog = () => { cache = null; };
+
+/** Fetch the list while the app is idle, so the first scan is instant (also offline). Skipped on Data Saver; the first scan fetches it then. */
+export function prefetchCatalog(): void {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const go = () => void loadCatalog();
+  if ("requestIdleCallback" in globalThis) requestIdleCallback(go, { timeout: 5000 }); else setTimeout(go, 2000);
+}

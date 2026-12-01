@@ -646,3 +646,10 @@ test("settings: theme, display size, ask price, practice demo", async ({ page })
   await expect(page.getByRole("heading", { name: "Check stock" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 });
+
+test("the product list downloads soon after the app opens, before any scan", async ({ page }) => {
+  await seen(page);
+  const asked = page.waitForRequest(/catalog\.json/, { timeout: 15_000 });
+  await page.goto("/");
+  await asked;
+});

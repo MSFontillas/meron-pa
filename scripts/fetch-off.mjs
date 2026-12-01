@@ -1,4 +1,4 @@
-// Mirrors the Open Food Facts family products sold in the Philippines into data/off/<site>.json.
+// Mirrors the Open Food Facts family products sold in the Philippines (including imports bought here) into data/off/<site>.json.
 // Reads the sites' daily CSV exports (one download each, no API hammering): the search API stops at
 // 1000 results per query (page 11 answers 503), too few for the ~9,500 Philippine food products.
 // Sends an identifying User-Agent (no personal details).
@@ -7,13 +7,14 @@ import { createInterface } from "node:readline";
 import { createGunzip } from "node:zlib";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import { soldInPH } from "./ph-sold.mjs";
 
 const out = fileURLToPath(new URL("../data/off/", import.meta.url));
 const UA = "MeronPa/1.0 (https://github.com/MSFontillas/meron-pa)";
 const SITES = ["openfoodfacts", "openbeautyfacts", "openproductsfacts", "openpetfoodfacts"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Streams one export (tab separated, gzip) and keeps rows whose countries_tags include the Philippines. */
+/** Streams one export (tab separated, gzip) and keeps rows sold in the Philippines (tagged, or bought at a Philippine store/place). */
 async function mirror(site) {
   const res = await fetch(`https://static.${site}.org/data/en.${site}.org.products.csv.gz`, { headers: { "User-Agent": UA } });
   if (!res.ok) throw new Error(`${site}: HTTP ${res.status}`);
@@ -23,7 +24,7 @@ async function mirror(site) {
   for await (const line of lines) {
     const cells = line.split("\t");
     if (!col) { col = Object.fromEntries(cells.map((c, i) => [c, i])); continue; }
-    if (!cells[col.countries_tags]?.split(",").includes("en:philippines")) continue;
+    if (!soldInPH({ countries: cells[col.countries_tags], stores: cells[col.stores], places: cells[col.purchase_places] })) continue;
     const code = cells[col.code], name = (cells[col.product_name] || "").trim();
     if (!/^\d{8,14}$/.test(code ?? "") || !name) continue;
     products[code] = [name, (cells[col.brands] ?? "").split(",")[0].trim(), (cells[col.quantity] ?? "").trim(), (cells[col.categories_tags] ?? "").split(",").filter(Boolean).slice(0, 12)];
