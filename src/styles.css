@@ -232,3 +232,4 @@ p { margin: 0 }
 @media (prefers-reduced-motion: reduce) { .top { transition: none } }
 .scan-view { padding-top: calc(var(--hd-h) + 8px) }
 @media (max-width: 400px) { .top-row:has(.hd-admin) .share-btn { padding: 6px 10px } .top-row:has(.hd-admin) .share-btn > :not(.ico) { display: none } .top-row:has(.hd-admin) .share-btn { font-size: 0 } } /* admin phone: icon-only Share so the row fits */
+.tut .top { position: static; padding-top: calc(12px + env(safe-area-inset-top, 0px)) } /* full-screen Check stock and demo keep their header in the flow */

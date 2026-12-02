@@ -710,3 +710,9 @@ test("at the Smallest display size the content starts under the header and the h
   await page.locator("main.view").evaluate((m) => m.scrollBy(0, 300));
   await expect.poll(() => top.evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
 });
+
+test("the practice demo's header does not cover its hint (full-screen views keep their header in place)", async ({ page }) => {
+  await page.goto("/"); await page.getByRole("heading", { name: "Check stock" }).waitFor();
+  const h = await page.locator(".tut header.top").boundingBox(), hint = await page.locator(".tut-hint").boundingBox();
+  expect(hint!.y).toBeGreaterThanOrEqual(h!.y + h!.height - 1);
+});
