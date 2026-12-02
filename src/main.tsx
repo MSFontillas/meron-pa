@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { App } from "./app";
+import "@fontsource/fredoka/latin-600.css"; // rounded headings, shipped with the app (OFL)
 import "./styles.css";
 import { initTheme } from "./theme";
 initTheme();

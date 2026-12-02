@@ -105,6 +105,9 @@ export function App() {
     sendTimer.current = window.setTimeout(() => { if (navigator.onLine) send(); }, 30000);
   };
   const closeAdmin = () => { setAdminOpen(false); if (location.hash === "#admin") clearHash(); };
+  // Tests only (dev server, never in the built app): add many items at once instead of through the form.
+  if (import.meta.env.DEV) (window as unknown as { __seed?: (n: string[], qty: number) => void }).__seed = (names, qty) =>
+    names.forEach((name) => (qty > 0 ? store.addToHome(home, [], { name, cat: "Food & drinks" }, fail, qty) : store.addToList(home, [], { name, cat: "Food & drinks" }, fail)));
   const clearHash = () => history.replaceState(null, "", location.pathname + location.search);
 
   if (ready !== "ok") {
@@ -192,7 +195,7 @@ export function App() {
         <h1>{title}</h1>
         <span class="hd-deco" aria-hidden="true" />
         <div class="top-row">
-          {token && <button class="hd-ic" aria-label={`Admin${waiting > 0 ? ` (${waiting})` : ""}`} onClick={() => setAdminOpen(true)}><UiIcon n="admin" />{waiting > 0 && <span class="dot" aria-hidden="true">{waiting}</span>}</button>}
+          {token && <button class="hd-ic hd-admin" aria-label={`Admin${waiting > 0 ? ` (${waiting})` : ""}`} onClick={() => setAdminOpen(true)}><UiIcon n="admin" />{waiting > 0 && <span class="dot" aria-hidden="true">{waiting}</span>}</button>}
           <button class="share-btn" aria-label="Share list" onClick={() => setSharing(true)}><UiIcon n="share" />Share<span class="share-more"> list</span></button>
           <button class="hd-ic" aria-label="Settings" onClick={() => setSettings(true)}><UiIcon n="settings" /></button>
         </div>

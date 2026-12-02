@@ -28,6 +28,12 @@ async function open(page: Page) {
   await expect(page.getByText("Nothing here yet")).toBeVisible();
 }
 
+/** Adds "Item 0".."Item n-1" straight through the app's store (dev only), then waits until they show. */
+async function seed(page: Page, n: number, qty: number) {
+  await page.evaluate(([n, qty]) => (window as any).__seed(Array.from({ length: n }, (_, i) => `Item ${i}`), qty), [n, qty] as const);
+  await expect(page.locator(qty > 0 ? ".item" : ".tick")).toHaveCount(n, { timeout: 15_000 }).catch(() => {}); // List rows only render on the List tab
+}
+
 async function addByHand(page: Page, name: string, qty = 1) {
   await page.getByRole("button", { name: "Add something by hand" }).click();
   await page.getByLabel("Name").fill(name);
@@ -384,7 +390,7 @@ test("screen reader tree: names, roles and states", async ({ page }) => {
 
 test("a long list scrolls; rows keep their full height (were squashed to fit the screen)", async ({ page }) => {
   await open(page);
-  for (let i = 0; i < 12; i++) await addByHand(page, `Item ${i}`, 1);
+  await seed(page, 12, 1);
   const hs = await page.locator(".item").evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight));
   expect(Math.min(...hs)).toBeGreaterThanOrEqual(56);
   const view = page.locator("main.view");
@@ -615,9 +621,10 @@ test("list row: − / + and the price chip change it in place; ask-price on tick
   await r.locator(".tick").click(); // ask-price is off: one tap, no box
   await expect(page.getByLabel("Price of Eggs in pesos")).toHaveCount(0);
   await r.locator(".tick").click(); // untick
+  await expect(r.locator(".tick")).toHaveAttribute("aria-checked", "false");
   await page.evaluate(() => localStorage.setItem("askPrice", "1"));
   await r.locator(".tick").click();
-  const ask = page.getByLabel("Price of Eggs in pesos");
+  const ask = page.locator(".basket").getByLabel("Price of Eggs in pesos"); // wait until the row has moved into the basket
   await expect(ask).toBeFocused();
   await ask.fill("13.50"); await ask.press("Enter");
   await expect(listRow(page, "Eggs").locator(".chip")).toHaveText("₱13.50 each · ₱40.50");
@@ -645,7 +652,7 @@ test("settings: theme, display size, ask price, practice demo", async ({ page })
   await dlg.getByRole("button", { name: "Done" }).click();
 
   // Rows fully inside the viewport: more at Smallest (getBoundingClientRect is post-zoom).
-  for (let i = 0; i < 12; i++) await addByHand(page, `Item ${i}`, 0);
+  await seed(page, 12, 0);
   await nav(page, "List").click();
   const visibleRows = () => page.locator(".check-row").evaluateAll((rs) => rs.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight - 90; }).length);
   const std = await visibleRows();
@@ -681,7 +688,7 @@ test("the product list downloads soon after the app opens, before any scan", asy
 test("the header slides away while scrolling down a long list and comes back on scrolling up", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await open(page);
-  for (let i = 0; i < 14; i++) await addByHand(page, `Item ${i}`, 1);
+  await seed(page, 14, 1);
   const main = page.locator("main.view"), top = page.locator("header.top");
   const gone = () => top.evaluate((e) => e.hasAttribute("inert") && e.getBoundingClientRect().bottom <= 1);
   await main.evaluate((m) => m.scrollBy(0, 300));
@@ -690,4 +697,16 @@ test("the header slides away while scrolling down a long list and comes back on 
   await expect.poll(gone).toBe(false);
   await nav(page, "List").click(); // switching screens always shows it
   await expect.poll(gone).toBe(false);
+});
+
+test("at the Smallest display size the content starts under the header and the header still slides away fully", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.addInitScript(() => localStorage.setItem("displaySize", "xs"));
+  await open(page);
+  await seed(page, 16, 1);
+  const top = page.locator("header.top");
+  const first = await page.locator(".view > *").first().boundingBox(), hd = await top.boundingBox();
+  expect(first!.y).toBeGreaterThanOrEqual(hd!.y + hd!.height - 1); // nothing hidden under the header
+  await page.locator("main.view").evaluate((m) => m.scrollBy(0, 300));
+  await expect.poll(() => top.evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
 });

@@ -58,7 +58,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png}"], // catalog.json is not precached: the first visit stays light
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"], // catalog.json is not precached: the first visit stays light
         // The barcode decoder (only needed on phones without a built-in one) is cached on first scan.
         runtimeCaching: [
           { urlPattern: /\.wasm$/, handler: "CacheFirst", options: { cacheName: "wasm" } },

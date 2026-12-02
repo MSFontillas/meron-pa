@@ -101,3 +101,5 @@ Revoke the token on GitHub if the phone is lost.
 ## Icons
 
 Product and category pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) Flat by Microsoft (MIT). Buttons and tabs: [Phosphor Icons](https://phosphoricons.com) (MIT). Only the icons used are copied into `src/icons/data.ts` by `node scripts/build-icons.mjs`.
+
+Headings use [Fredoka](https://github.com/hafontia-zz/Fredoka) (SIL Open Font License), shipped with the app via `@fontsource/fredoka`.
