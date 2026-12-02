@@ -38,7 +38,7 @@ export function AdminSheet({ connected, waiting, onConnect, onSend, onSignOut, o
             <button class="big" type="submit" disabled={busy || !token.trim()}>Connect</button>
           </>
         )}
-        <button class="big outline" type="button" onClick={onClose}>Close</button>
+        <button class="big outline" type="button" onClick={onClose}>Done</button>
       </form>
     </div>
   );

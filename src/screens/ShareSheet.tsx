@@ -17,20 +17,21 @@ export function ShareSheet({ link, onClose, onNewList, onBack }: { link: string;
     <div class="sheet-bg" role="dialog" aria-modal="true" aria-labelledby="share-h" tabIndex={-1} ref={dlg.ref as never} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet">
         <h2 id="share-h">Share this list</h2>
-        <p class="hint">Anyone with this link can see and change your list, like a spare house key. Share it only with people at home. No sign-up needed.</p>
-        <p class="hint">Others can scan this QR in the Scan tab, or with their phone camera. Send the link to yourself too: it brings your list back if this phone clears the app's data. Adding the app to your home screen helps your phone keep it.</p>
+        <p class="hint">Anyone with this link can see and change your list, like a spare house key.</p>
         <div class="qr" role="img" aria-label="QR code of the share link" dangerouslySetInnerHTML={{ __html: svg }} />
         <p class="share-link">{link}</p>
         <div class="two">
           <button class="big outline" onClick={copy}>Copy link</button>
-          {"share" in navigator ? <button class="big" onClick={share}>Send…</button> : <button class="big" onClick={onClose}>Done</button>}
+          {"share" in navigator && <button class="big outline" onClick={share}>Send…</button>}
         </div>
         {msg && <p class="hint" role="status">{msg}</p>}
+        <p class="hint">Share it only with people at home. No sign-up needed. Others can scan this QR in the Scan tab, or with their phone camera.</p>
+        <p class="hint">Send the link to yourself too: it brings your list back if this phone clears the app's data. Adding the app to your home screen helps your phone keep it.</p>
         {sure
           ? <button class="big danger" onClick={onNewList}>Yes, start a new empty list</button>
           : <button class="link" onClick={() => setSure(true)}>Start a new empty list on this phone</button>}
         {onBack && <button class="link" onClick={onBack}>Go back to my previous list</button>}
-        <button class="link" onClick={onClose}>Close</button>
+        <button class="big" onClick={onClose}>Done</button>
       </div>
     </div>
   );

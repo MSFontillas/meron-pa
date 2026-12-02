@@ -1,10 +1,10 @@
 import { useState } from "preact/hooks";
 import { useDialog } from "./useDialog";
-import { savedAsk, saveAsk, savedSize, saveSize, type Size } from "../data/prefs";
+import { ASK_LABEL, savedAsk, saveAsk, savedSize, saveSize, type Size } from "../data/prefs";
 import { setTheme, themeChoice, type Theme } from "../theme";
 
 const THEMES: [Theme, string][] = [["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]];
-const SIZES: [Size, string][] = [["", "Standard"], ["s", "Smaller"], ["xs", "Smallest"]];
+const SIZES: [Size, string][] = [["l", "Larger"], ["", "Standard"], ["s", "Smaller"], ["xs", "Smallest"]];
 
 function Radios<T extends string>({ label, name, opts, value, onPick }: { label: string; name: string; opts: [T, string][]; value: T; onPick: (v: T) => void }) {
   return (
@@ -25,8 +25,8 @@ export function SettingsSheet({ onClose, onDemo }: { onClose: () => void; onDemo
         <h2 id="set-h">Settings</h2>
         <Radios label="Colors" name="theme" opts={THEMES} value={theme} onPick={(v) => { setTheme(v); setT(v); }} />
         <Radios label="Display size" name="size" opts={SIZES} value={size} onPick={(v) => { saveSize(v); setS(v); }} />
-        <p class="hint">Smaller text and buttons, so more items fit. Switch back anytime.</p>
-        <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; saveAsk(v); setA(v); }} /> Ask for price on each scan</label>
+        <p class="hint">Larger is easier to read; smaller fits more items. Switch back anytime.</p>
+        <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; saveAsk(v); setA(v); }} /> {ASK_LABEL}</label>
         <button class="big outline" onClick={onDemo}>Show the practice demo again</button>
         <p class="meta">About: product data from <a href="https://github.com/MSFontillas/meron-pa/blob/main/data/README.md" target="_blank" rel="noopener noreferrer">Open Food Facts contributors (ODbL) and Meron Pa?</a></p>
         <button class="big" onClick={onClose}>Done</button>

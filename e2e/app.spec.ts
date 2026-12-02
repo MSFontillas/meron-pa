@@ -126,7 +126,9 @@ test("basket mode: scanning ticks list items, unknown ones are added ticked, Und
   await nav(page, "List").click();
   await expect(page.locator('.tick[data-item="Purefoods Corned Beef"]')).toHaveAttribute("aria-checked", "false");
 
-  await nav(page, "Scan").click();
+  await nav(page, "Scan").click(); // Basket was for that visit only: the mode used before is back
+  await expect(mode(page, "List")).toHaveAttribute("aria-pressed", "true");
+  await mode(page, "Basket").click();
   await show(page, "4801234012342");
   await expect(page.getByText(/in your basket · 1 of 1/)).toBeVisible({ timeout: 20_000 });
   await show(page, "4801234012342");
@@ -178,7 +180,7 @@ test("share link: a second phone joins and both see changes", async ({ browser }
   await a.getByRole("button", { name: "Share list" }).click();
   const link = (await a.locator(".share-link").textContent())!;
   expect(link).toMatch(/#join=[A-Za-z0-9_-]{22}$/);
-  await a.getByRole("button", { name: "Close" }).click();
+  await a.getByRole("button", { name: "Done" }).click();
 
   const b = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await seen(b);
@@ -439,7 +441,7 @@ test("keyboard: dialogs trap Tab, Escape closes, focus returns; toast is a live 
 test("optional prices: tick box, price card, list total, edit sheet, undo", async ({ page }) => {
   await open(page);
   await nav(page, "Scan").click();
-  const ask = page.getByLabel("Ask for price on each scan");
+  const ask = page.getByLabel("Ask for price when scanning or ticking");
   await expect(ask).not.toBeChecked();
   await show(page, "4801234012342"); // off: adds at once, no price question
   await expect(page.getByText("Purefoods Corned Beef +1 At Home")).toBeVisible({ timeout: 20_000 });
@@ -470,7 +472,7 @@ test("optional prices: tick box, price card, list total, edit sheet, undo", asyn
   await expect(page.getByText("About ₱50 for 1 item")).toBeVisible();
   await page.reload();
   await nav(page, "Scan").click();
-  await expect(page.getByLabel("Ask for price on each scan")).toBeChecked(); // remembered
+  await expect(page.getByLabel("Ask for price when scanning or ticking")).toBeChecked(); // remembered
 });
 
 test("pick an icon by hand: At Home edit, kept after reload; the list editor has the picker", async ({ page }) => {
@@ -507,7 +509,7 @@ test("admin: a name typed while scanning is sent to the shared catalog", async (
   await page.getByLabel("Token").fill("github_pat_test");
   await page.getByRole("button", { name: "Connect" }).click();
   await expect(page.getByText("Connected to")).toBeVisible();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
 
   await nav(page, "Scan").click();
   await show(page, "4809012090124");
@@ -552,7 +554,7 @@ test("scan: a share QR opens the join question; other QR codes do nothing", asyn
 
   await showQr(page, "https://example.com/shop?id=42");
   await page.waitForTimeout(2000);
-  await expect(page.getByRole("dialog", { name: "Join this list?" })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Join this shared list?" })).toHaveCount(0);
   expect(lookups).toHaveLength(0);
 
   await showQr(page, "http://localhost:5173/#join=" + "a".repeat(22));
@@ -665,10 +667,10 @@ test("settings: theme, display size, ask price, practice demo", async ({ page })
   await expect(html).toHaveAttribute("data-size", "xs");
 
   await gear.click();
-  await dlg.getByLabel("Ask for price on each scan").check();
+  await dlg.getByLabel("Ask for price when scanning or ticking").check();
   await dlg.getByRole("button", { name: "Done" }).click();
   await nav(page, "Scan").click();
-  await expect(page.getByLabel("Ask for price on each scan")).toBeChecked();
+  await expect(page.getByLabel("Ask for price when scanning or ticking")).toBeChecked();
 
   await gear.click();
   await dlg.getByRole("radio", { name: "Standard" }).check();
@@ -715,4 +717,127 @@ test("the practice demo's header does not cover its hint (full-screen views keep
   await page.goto("/"); await page.getByRole("heading", { name: "Check stock" }).waitFor();
   const h = await page.locator(".tut header.top").boundingBox(), hint = await page.locator(".tut-hint").boundingBox();
   expect(hint!.y).toBeGreaterThanOrEqual(h!.y + h!.height - 1);
+});
+
+test("put away, delete in the edit sheet and − on the last one each have Undo", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Eggs", 0);
+  await expect(page.getByText("Eggs added to your list")).toBeVisible();
+  await nav(page, "List").click();
+  await page.locator('.tick[data-item="Eggs"]').click();
+  await page.getByRole("button", { name: "Put 1 item away" }).click();
+  await expect(page.getByText("1 item put away")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator('.tick[data-item="Eggs"]')).toHaveAttribute("aria-checked", "true"); // back in the basket
+  await expect(page.getByRole("button", { name: "Put 1 item away" })).toBeVisible();
+
+  await nav(page, "At Home").click();
+  await addByHand(page, "Toyo", 2);
+  await expect(page.getByText("Toyo added to At Home")).toBeVisible();
+  await card(page, "Toyo").locator(".item-name").click();
+  await page.getByRole("button", { name: "Delete this item" }).click();
+  await expect(card(page, "Toyo")).toHaveCount(0);
+  await expect(page.getByText("Toyo deleted")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(card(page, "Toyo").locator("output")).toHaveText("2");
+
+  await addByHand(page, "Rice", 1);
+  await card(page, "Rice").getByRole("button", { name: "One less Rice" }).click();
+  await expect(card(page, "Rice")).toHaveCount(0);
+  await expect(page.getByText("Rice added to your list")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(card(page, "Rice").locator("output")).toHaveText("1");
+  await nav(page, "List").click();
+  await expect(page.locator('.tick[data-item="Rice"]')).toHaveCount(0);
+});
+
+test("edit sheet: unchanged closes at once, changed asks before discarding; a bad price is shown under the field", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Soap", 1);
+  const dlg = page.getByRole("dialog");
+  await card(page, "Soap").locator(".item-name").click();
+  await page.keyboard.press("Escape");
+  await expect(dlg).toHaveCount(0);
+
+  await card(page, "Soap").locator(".item-name").click();
+  await page.getByLabel("Name").fill("Soap bar");
+  await page.keyboard.press("Escape");
+  await expect(dlg.getByText("Discard changes?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Keep editing" })).toBeFocused();
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("Soap bar");
+  await page.mouse.click(195, 10); // the dim strip above the sheet
+  await expect(dlg.getByText("Discard changes?")).toBeVisible();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(card(page, "Soap")).toBeVisible();
+
+  await card(page, "Soap").locator(".item-name").click();
+  const price = page.getByLabel("Price (₱, optional)");
+  await price.fill("abc");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(price).toHaveAttribute("aria-invalid", "true");
+  await expect(dlg.getByRole("alert")).toContainText("Use numbers like 45");
+  await expect(price).toBeFocused();
+  await price.fill("45");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(dlg).toHaveCount(0);
+});
+
+test("find an item: shows past 12 items, filters by name on At Home and the List, clears", async ({ page }) => {
+  await open(page);
+  const find = page.getByRole("searchbox", { name: "Find an item" });
+  await seed(page, 12, 1);
+  await expect(find).toHaveCount(0);
+  await page.evaluate(() => (window as any).__seed(["Lucky Me Pancit Canton Chilimansi"], 1));
+  await find.fill("ITEM 1");
+  await expect(page.locator(".item")).toHaveCount(3); // Item 1, 10, 11
+  await find.fill("pancit");
+  await expect(page.locator(".item")).toHaveCount(1);
+  await find.fill("zzz");
+  await expect(page.getByText("No items match")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page.locator(".item")).toHaveCount(13);
+
+  await seed(page, 13, 0);
+  await nav(page, "List").click();
+  await expect(page.locator(".tick")).toHaveCount(13);
+  await find.fill("item 12");
+  await expect(page.locator(".tick")).toHaveCount(1);
+});
+
+test("icon picker: one Tab stop, arrow keys move through the grid, Enter picks", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Mega Stick", 1);
+  await card(page, "Mega Stick").locator(".item-name").click();
+  await page.getByRole("button", { name: "Change icon" }).click();
+  const at = () => page.evaluate(() => [...document.querySelectorAll(".icon-opt")].indexOf(document.activeElement!));
+  const cols = await page.evaluate(() => { const bs = [...document.querySelectorAll<HTMLElement>(".icon-opt")]; return bs.filter((b) => b.offsetTop === bs[0].offsetTop).length; });
+  await page.keyboard.press("Tab");
+  expect(await at()).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press("Home"); expect(await at()).toBe(0);
+  await page.keyboard.press("ArrowRight"); expect(await at()).toBe(1);
+  await page.keyboard.press("ArrowDown"); expect(await at()).toBe(1 + cols);
+  await page.keyboard.press("ArrowUp"); expect(await at()).toBe(1);
+  await page.keyboard.press("ArrowLeft"); expect(await at()).toBe(0);
+  await page.keyboard.press("End"); expect(await at()).toBe(38);
+  await page.keyboard.press("Tab"); expect(await at()).toBe(-1); // out of the grid in one step
+  await page.keyboard.press("Shift+Tab"); expect(await at()).toBe(38);
+  const name = await page.evaluate(() => document.activeElement!.getAttribute("aria-label"));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("radiogroup", { name: "Icon" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Change icon" })).toBeFocused();
+  await page.getByRole("button", { name: "Change icon" }).click();
+  await expect(page.getByRole("radio", { name: name! })).toHaveAttribute("aria-checked", "true");
+});
+
+test("display size Larger is remembered", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("dialog", { name: "Settings" }).getByRole("radio", { name: "Larger" }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-size", "l");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-size", "l");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("radio", { name: "Larger" })).toBeChecked();
 });

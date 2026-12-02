@@ -10,11 +10,12 @@ import { parsePeso, peso, pickIcon, type Item, type Product } from "./data/types
 import { AtHome } from "./screens/AtHome";
 import { List } from "./screens/List";
 import { Scan, type ScanResult } from "./screens/Scan";
-import { saveScanMode, type Where } from "./data/prefs";
+import { savedScanMode, saveScanMode, type Where } from "./data/prefs";
 import { Tutorial, tutorialSeen, forgetTutorial } from "./screens/Tutorial";
 import { Lazy } from "./screens/Lazy";
 import { EditSheet, JoinSheet, type EditValues } from "./screens/Sheets";
 import { getToken, setToken, queued, enqueue, flush } from "./admin/outbox";
+import { SendError } from "./admin/github";
 import type { CatalogRow } from "./data/catalogRows";
 import { UiIcon } from "./icons/Icon";
 
@@ -63,14 +64,18 @@ export function App() {
   const [waiting, setWaiting] = useState(() => queued().length);
   const [adminOpen, setAdminOpen] = useState(() => location.hash === "#admin");
   const sendTimer = useRef<number | undefined>(undefined);
+  // "Scan to tick items" uses Basket for that visit only; leaving Scan brings back the mode used before.
+  const tickVisit = useRef<Where | null>(null);
+  useEffect(() => { if (tab !== "scan" && tickVisit.current) { if (savedScanMode() === "basket") saveScanMode(tickVisit.current); tickVisit.current = null; } }, [tab]);
 
-  const say = (msg: string, undo?: () => void) => {
+  const say = (msg: string, undo?: () => void, ms = undo ? 8000 : 2400) => {
     setToast({ msg, undo }); clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToast(null), undo ? 8000 : 2400);
+    timer.current = window.setTimeout(() => setToast(null), ms);
   };
+  const oops = (msg: string) => say(msg, undefined, 6000); // errors stay long enough to be read
   // Every swipe can be taken back: the item is written back exactly as it was.
   const undoable = (i: Item, msg: string) => say(msg, () => { store.restore(home, i, fail); setToast(null); });
-  const fail = () => say("Couldn't save that change. Try again.");
+  const fail = () => oops("Couldn't save that change. Check your connection, then do it again.");
 
   const boot = () => {
     setReady("loading");
@@ -84,7 +89,7 @@ export function App() {
     setItems(isFreshHome(home) ? [] : null);
     setProducts(null);
     const off = store.watchProducts(home, setProducts);
-    const offItems = store.watchItems(home, setItems, () => say("Couldn't load your list."));
+    const offItems = store.watchItems(home, setItems, () => oops("Couldn't load your list. Check your connection, then reopen the app."));
     return () => { off(); offItems(); };
   }, [ready, home]);
 
@@ -97,7 +102,7 @@ export function App() {
   const send = async (): Promise<string> => {
     const t = getToken(); if (!t) return "Not connected.";
     try { const n = await flush(t); setWaiting(queued().length); return n ? `Sent ${n}. Others get it in a few minutes.` : "Nothing to send."; }
-    catch (e) { return e instanceof Error ? e.message : "Could not send."; }
+    catch (e) { console.error(e); return e instanceof SendError ? e.message : navigator.onLine ? "Couldn't send. Try Send now again in a few minutes." : "You're offline. Tap Send now when you're back online."; }
   };
   const toCatalog = (row: CatalogRow) => {
     setWaiting(enqueue(row));
@@ -164,12 +169,12 @@ export function App() {
   const saveEdit = (v: EditValues) => {
     const typed = v.price.trim();
     const price = typed === "" ? null : parsePeso(typed);
-    if (typed !== "" && price === null) { say("That price doesn't look right. Use numbers like 45 or 45.50."); return; }
+    if (typed !== "" && price === null) return; // the sheet already showed why
     if (edit === "new") {
       const t = { name: v.name, cat: v.cat, unit: v.unit, want: v.want, price: price ?? undefined, icon: v.iconChosen ? v.icon : undefined };
       if (v.qty > 0) store.addToHome(home, list, t, fail, v.qty);
       else store.addToList(home, list, t, fail);
-      say(`${v.name.trim()} added`);
+      say(`${v.name.trim()} added ${v.qty > 0 ? "to At Home" : "to your list"}`);
     } else if (edit) {
       // a hand-picked icon on a scanned product is remembered for the household's next scan
       if (v.iconChosen && edit.barcode) store.saveProduct(home, edit.barcode, { name: v.name.trim(), cat: v.cat, icon: v.icon, size: products?.[edit.barcode]?.size ?? "" }, fail);
@@ -181,7 +186,7 @@ export function App() {
   const join = (bring: boolean) => {
     if (!joinId) return;
     // Not awaited: offline writes only resolve once the server confirms them.
-    if (bring && list.length) store.copyItems(joinId, list).catch(() => say("Couldn't bring your items. Your old list is still under \"Go back\" in Share list."));
+    if (bring && list.length) store.copyItems(joinId, list).catch(() => oops("Couldn't bring your items. Your old list is still under \"Go back\" in Share list."));
     setHomeId(joinId); setHome(joinId); setJoinId(null); clearHash(); setTab("list");
     say("You're now on the shared list");
   };
@@ -204,18 +209,18 @@ export function App() {
         {items === null ? <p class="count">Loading…</p>
           : tab === "home" ? <AtHome items={list} sizes={sizes}
               onInc={(i) => store.changeQty(home, i, 1, fail)}
-              onDec={(i) => { if (i.qty <= 1) say(`${i.name} added to your list`); store.changeQty(home, i, -1, fail); }}
+              onDec={(i) => { if (i.qty <= 1) undoable(i, `${i.name} added to your list`); store.changeQty(home, i, -1, fail); }}
               onOut={(i) => { store.ranOut(home, i, fail); undoable(i, `${i.name} ran out, added to your list`); }}
               onDelete={(i) => { store.removeItem(home, i, fail); undoable(i, `${i.name} deleted`); }}
-              onEdit={(i) => { setEditInList(false); setEdit(i); }} onAdd={() => setEdit("new")} onCheck={() => setChecking(true)} />
+              onEdit={(i) => { setEditInList(false); setEdit(i); }} onAdd={() => setEdit("new")} onCheck={() => setChecking(true)} tip />
           : tab === "scan" ? <Scan items={list} resolve={resolve} onAdd={onScanAdd} onManual={() => setEdit("new")} admin={!!token} onCatalog={toCatalog}
             onJoin={(id) => (id === home ? say("That's already your list") : setJoinId(id))} />
-          : <List items={list} sizes={sizes} onEdit={(i) => { setEditInList(true); setEdit(i); }} onCheck={() => setChecking(true)}
+          : <List items={list} sizes={sizes} tip onEdit={(i) => { setEditInList(true); setEdit(i); }} onCheck={() => setChecking(true)}
               onRemove={(i) => { store.removeFromList(home, i, fail); undoable(i, `${i.name} removed from your list`); }}
               onTick={(i, v) => store.setInBasket(home, i, v, fail)}
               onBuy={(i, n, failed) => store.setBuy(home, i, n, () => { failed(); fail(); })} onPrice={(i, c) => store.setPrice(home, i, c, fail)}
-              onScanToTick={() => { saveScanMode("basket"); setTab("scan"); }}
-              onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`); }} />}
+              onScanToTick={() => { tickVisit.current = savedScanMode(); saveScanMode("basket"); setTab("scan"); }}
+              onPutAway={(b) => { store.putAway(home, b, fail); say(`${b.length} ${b.length === 1 ? "item" : "items"} put away`, () => { b.forEach((i) => store.restore(home, i, fail)); setToast(null); }); }} />}
       </main>
       <nav class="nav" aria-label="Tabs" {...bg}>
         <button class="tab" aria-current={tab === "home" ? "page" : undefined} onClick={() => setTab("home")}><span class="ic"><UiIcon n="home" /></span>At Home</button>
@@ -223,7 +228,7 @@ export function App() {
         <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic"><UiIcon n="list" /></span>List{toBuy > 0 && <><span class="dot" aria-hidden="true">{toBuy}</span><span class="vh">, {toBuy === 1 ? "1 item" : `${toBuy} items`} to buy</span></>}</button>
       </nav>
       {edit && <EditSheet item={edit === "new" ? null : edit} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
-        onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); say("Removed"); } setEdit(null); }} />}
+        onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); undoable(edit, `${edit.name} deleted`); } setEdit(null); }} />}
       {adminOpen && <Lazy load={() => import("./screens/AdminSheet").then((m) => m.AdminSheet)} connected={!!token} waiting={waiting}
         onConnect={(t) => { setToken(t); setTok(t); }} onSend={send}
         onSignOut={() => { setToken(null); setTok(null); }} onClose={closeAdmin} />}

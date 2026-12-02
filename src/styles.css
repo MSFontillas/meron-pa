@@ -2,7 +2,7 @@
   --bg: #EAF5FF; --surface: #FFFFFF; --ink: #1E2A44; --muted: #4F5F7D; --line: #CFE3F5;
   --leaf: #1F6FBF; --on-leaf: #FFFFFF; --leaf-soft: #D9ECFF;
   --t-food: #FFE9C9; --t-laundry: #D6EBFF; --t-bathroom: #D3F3EA; --t-cleaning: #E6DDFB; --t-baby: #FFD9E8; --t-other: #E9EFF7;
-  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #6F86AA; --butter: #E9B52A; --focus: #1E2A44; --cam: #16233A; --cam-ink: #F2F6FF;
+  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #6F86AA; --butter: #E9B52A; --butter-soft: #FFF1C9; --on-butter: #3A2A00; --focus: #1E2A44; --cam: #16233A; --cam-ink: #F2F6FF;
   --shadow: 0 10px 30px rgba(30, 42, 68, .14);
   --f-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -10,12 +10,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #130A1F; --surface: #1F1330; --ink: #F6EEFF; --muted: #C4AEDB; --line: #3A2656;
-  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
+  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF8A70; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
   --t-food: #4D3A14; --t-laundry: #23305F; --t-bathroom: #1C4A4A; --t-cleaning: #3E2D6B; --t-baby: #5E2446; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #130A1F; --surface: #1F1330; --ink: #F6EEFF; --muted: #C4AEDB; --line: #3A2656;
-  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF8A70; --on-tomato: #2A0E08; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
+  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF8A70; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
   --t-food: #4D3A14; --t-laundry: #23305F; --t-bathroom: #1C4A4A; --t-cleaning: #3E2D6B; --t-baby: #5E2446; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark }
 * { box-sizing: border-box }
@@ -29,6 +29,7 @@ h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; line-he
 p { margin: 0 }
 
 :root { --z: 1 }
+:root[data-size=l] { --z: 1.1 }
 :root[data-size=s] { --z: .9 }
 :root[data-size=xs] { --z: .8 }
 .app { zoom: var(--z); height: 100%; height: calc(100dvh / var(--z)); display: flex; flex-direction: column; max-width: calc(560px / var(--z)); margin: 0 auto; padding-top: env(safe-area-inset-top, 0px) }
@@ -37,7 +38,7 @@ p { margin: 0 }
 .top-btn { border: 2px solid var(--field-line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 0.9375rem }
 .view { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px max(18px, env(safe-area-inset-right, 0px)) 24px max(18px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; grid-auto-rows: max-content; gap: 8px }
 .count { font-size: 0.9375rem; color: var(--muted) }
-.group-h { font-size: 0.875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 6px }
+.group-h { font-family: var(--f-body); line-height: 1.45; font-size: 0.875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 6px }
 
 .item { display: flex; flex-wrap: wrap; /* the stepper drops under a long name or large text */ gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px 10px; align-items: center }
 .item .pic { flex: 0 0 44px; width: 44px; height: 44px; font-size: 26px; border-radius: 14px }
@@ -84,7 +85,7 @@ p { margin: 0 }
 .tab .ic { font-size: 26px; line-height: 1.1 }
 .tab[aria-current="page"] { color: var(--leaf) }
 .tab.scan .ic { width: 62px; height: 62px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); display: grid; place-items: center; margin-top: -26px; box-shadow: var(--shadow); font-size: 28px }
-.dot { position: absolute; top: 0; right: calc(50% - 30px); min-width: 22px; height: 22px; border-radius: 11px; background: var(--tomato); color: #fff; font-size: 0.8125rem; display: grid; place-items: center; padding: 0 6px }
+.dot { position: absolute; top: 0; right: calc(50% - 30px); min-width: 22px; height: 22px; border-radius: 11px; background: var(--tomato); color: var(--on-tomato); font-size: 0.8125rem; display: grid; place-items: center; padding: 0 6px }
 
 .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 5 }
 .sheet { background: var(--surface); width: 100%; max-width: 560px; border-radius: 28px 28px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; max-height: 92vh; overflow-y: auto }
@@ -140,7 +141,7 @@ p { margin: 0 }
 .sc-btns button { min-height: 64px; border-radius: 18px; font-weight: 700; font-size: 1.375rem; display: grid; gap: 2px; border: 2px solid transparent }
 .sc-btns small { font-weight: 400; font-size: 0.9375rem }
 .sc-out { background: var(--tomato); color: var(--on-tomato) }
-.sc-low { background: var(--butter-soft, #FFF1C9); color: #3A2A00; border-color: var(--butter) !important }
+.sc-low { background: var(--butter-soft); color: var(--on-butter); border-color: var(--butter) !important }
 .sc-ok { background: var(--leaf); color: var(--on-leaf) }
 .home-check { display: block; width: 100%; margin-bottom: 4px; padding: 16px 20px; min-height: 56px }
 .check-row { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px }
@@ -178,7 +179,7 @@ p { margin: 0 }
 .chip { flex: 0 1 auto; min-height: 44px; border: 2px dashed var(--field-line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 0.9375rem }
 .price-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .price-edit input { width: 6.5em; font-size: 1.125rem; padding: 8px 12px; min-height: 44px; border-radius: 14px; border: 2px solid var(--field-line); background: var(--surface); color: var(--ink) }
-.price-edit input[aria-invalid="true"] { border-color: var(--tomato) }
+.price-edit input[aria-invalid="true"], .field input[aria-invalid="true"] { border-color: var(--tomato) }
 .price-edit .hint { flex-basis: 100% }
 
 .opts { border: 0; padding: 0; margin: 0; display: grid; gap: 2px }
@@ -213,7 +214,7 @@ p { margin: 0 }
 .check-row { display: grid; grid-template-columns: 44px 36px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; padding: 6px 10px }
 .check-row .tick, .check-row .emoji, .check-row .qty-pill, .check-row .stepper { grid-row: 1 / span 2 }
 .check-row .emoji { grid-column: 2; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 26px }
-.check-row .check { grid-column: 3; grid-row: 1; display: block; min-height: 26px; align-self: end; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.0625rem }
+.check-row .check { grid-column: 3; grid-row: 1; display: block; min-height: 26px; align-self: end; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.0625rem; line-height: 1.25 }
 .check-row .qty-pill, .check-row .stepper { grid-column: 4; margin: 0 }
 .meta-line { grid-column: 3; grid-row: 2; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; align-self: start }
 .meta-line .chip { flex: 0 1 auto; min-height: 26px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font-weight: 600; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -233,3 +234,16 @@ p { margin: 0 }
 .scan-view { padding-top: calc(var(--hd-h) + 8px) }
 @media (max-width: 400px) { .top-row:has(.hd-admin) .share-btn { padding: 6px 10px } .top-row:has(.hd-admin) .share-btn > :not(.ico) { display: none } .top-row:has(.hd-admin) .share-btn { font-size: 0 } } /* admin phone: icon-only Share so the row fits */
 .tut .top { position: static; padding-top: calc(12px + env(safe-area-inset-top, 0px)) } /* full-screen Check stock and demo keep their header in the flow */
+.swipe-bg.neutral { background: var(--muted); color: var(--surface) } /* List "Remove" is not a good-news action */
+.two > :only-child { grid-column: 1 / -1 }
+.discard { display: grid; gap: 8px; font-weight: 700; font-size: 1.125rem }
+/* List top: count and total on the left, a small "Scan to tick items" on the right */
+.list-top { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.list-top .total { background: none; padding: 0; font-size: 0.9375rem }
+.list-top .ghost { flex-shrink: 0; border-color: var(--leaf); color: var(--leaf); padding: 6px 12px }
+.find { position: relative; display: flex }
+.find input { flex: 1; min-width: 0; font-size: 1.0625rem; padding: 10px 48px 10px 14px; min-height: 44px; border-radius: 999px; border: 2px solid var(--field-line); background: var(--surface); color: var(--ink); -webkit-appearance: none; appearance: none }
+.find input::-webkit-search-cancel-button { display: none } /* our own ✕ instead */
+.find-x, .tip-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.125rem; flex-shrink: 0; border-radius: 50% }
+.find-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%) }
+.tip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--leaf-soft); color: var(--ink); border-radius: 14px; padding: 0 0 0 14px; font-weight: 700; font-size: 0.9375rem }

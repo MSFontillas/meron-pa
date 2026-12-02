@@ -50,12 +50,20 @@ for (const scheme of ["light", "dark"] as const) {
       await add(page, "Trash bags", "Other", 4);
       await page.waitForTimeout(2800); // let the toast go
       await scan(page, at("home full"));
+      await page.evaluate(() => (window as any).__seed(["Rice", "Toyo", "Sugar", "Salt", "Coffee", "Milk", "Bread", "Vinegar"], 1)); // 13 at home: the search box shows
+      await page.getByRole("searchbox", { name: "Find an item" }).fill("lucky");
+      await scan(page, at("home search"));
+      await page.getByRole("button", { name: "Clear search" }).click();
 
       await page.getByRole("button", { name: "Edit Lucky Me Pancit Canton" }).or(page.locator('.item-name', { hasText: "Lucky Me" })).first().click();
       await scan(page, at("edit sheet"));
       await page.getByRole("button", { name: "Change icon" }).click();
       await scan(page, at("edit sheet icon grid"));
+      await page.getByLabel("Name").fill("Lucky Me Pancit");
       await page.keyboard.press("Escape");
+      await page.getByText("Discard changes?").waitFor();
+      await scan(page, at("edit discard prompt"));
+      await page.getByRole("button", { name: "Discard" }).click();
 
       await page.getByRole("button", { name: "Share list" }).click();
       await scan(page, at("share sheet"));
@@ -87,7 +95,7 @@ for (const scheme of ["light", "dark"] as const) {
       await scan(page, at("scan new product"));
       await page.getByLabel("Product name").fill("Ube jam");
       await page.getByRole("button", { name: "Add to At Home" }).click();
-      await page.getByLabel("Ask for price on each scan").check();
+      await page.getByLabel("Ask for price when scanning or ticking").check();
       await page.evaluate(() => (window as any).__setBarcode(""));
       await page.waitForTimeout(1200);
       await page.evaluate(() => (window as any).__setBarcode("4809012090124"));

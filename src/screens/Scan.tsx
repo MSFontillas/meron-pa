@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, parsePeso, peso, pesoInput, pickIcon, priceAge, type Item, type Product } from "../data/types";
 import { findSame } from "../data/store";
-import { savedAsk, saveAsk, savedScanMode, saveScanMode, type Where } from "../data/prefs";
+import { ASK_LABEL, savedAsk, saveAsk, savedScanMode, saveScanMode, type Where } from "../data/prefs";
 import { isBarcode } from "../data/lookup";
 import { joinIdFromLink } from "../data/home";
 import { checkRow, type CatalogRow } from "../data/catalogRows";
@@ -150,7 +150,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             <span class="pic" aria-hidden="true"><Emoji e="📦" /></span>
             <div><h3>New product</h3><p class="meta">Type its name once. Next time it's found instantly.</p></div>
           </div>
-          <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} />
+          <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} autoFocus />
           {admin && <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />}
           {admin && (
             <>
@@ -210,7 +210,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
           <button aria-pressed={mode === "basket"} onClick={() => setMode("basket")}><UiIcon n="basket" /> Basket</button>
         </div>
         {from === "catalog" && <p class="meta" role="status">From the Meron Pa? catalog</p>}
-        <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> Ask for price on each scan</label>
+        <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> {ASK_LABEL}</label>
         <button class="link" onClick={onManual}>No barcode? Add it by hand</button>
         <p class="hint">Got a share QR from someone at home? Point the camera at it.</p>
       </div>

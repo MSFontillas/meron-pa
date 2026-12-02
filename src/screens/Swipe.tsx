@@ -3,12 +3,12 @@ import { useRef, useState } from "preact/hooks";
 
 interface Props {
   children: ComponentChildren;
-  onRight?: () => void; rightLabel?: string;
+  onRight?: () => void; rightLabel?: string; rightTone?: string; // e.g. "neutral" when right means remove, not a good thing
   onLeft?: () => void; leftLabel?: string;
 }
 
 /** Sideways swipe on a row. Vertical moves stay scrolls; buttons inside still get taps. */
-export function Swipe({ children, onRight, rightLabel, onLeft, leftLabel }: Props) {
+export function Swipe({ children, onRight, rightLabel, rightTone, onLeft, leftLabel }: Props) {
   const [dx, setDx] = useState(0);
   const g = useRef<{ x: number; y: number; id: number; mode: "?" | "x" | "no"; moved: boolean } | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function Swipe({ children, onRight, rightLabel, onLeft, leftLabel }: Prop
 
   return (
     <div class="swipe" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDx(0); }}>
-      {dx > 0 && <div class="swipe-bg right" aria-hidden="true">{rightLabel}</div>}
+      {dx > 0 && <div class={`swipe-bg right ${rightTone ?? ""}`} aria-hidden="true">{rightLabel}</div>}
       {dx < 0 && <div class="swipe-bg left" aria-hidden="true">{leftLabel}</div>}
       <div class="swipe-row" style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? "none" : undefined }}>{children}</div>
     </div>

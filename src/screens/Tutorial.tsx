@@ -66,6 +66,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
         <div class="tut-end">
           <span aria-hidden="true">🎉</span>
           <h2>You're ready!</h2>
+          <p><b>Tap a name</b> to edit it: price, icon, how many you usually keep.</p>
           <p><b>Scan</b> opens the camera by itself. New product? Type its name once.</p>
           <p><b>Share list</b> sends a link so your household sees the same list. No sign-up.</p>
           <button class="big" onClick={done}>Start using Meron Pa?</button>
