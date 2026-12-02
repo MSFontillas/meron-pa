@@ -247,3 +247,4 @@ p { margin: 0 }
 .find-x, .tip-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.125rem; flex-shrink: 0; border-radius: 50% }
 .find-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%) }
 .tip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--leaf-soft); color: var(--ink); border-radius: 14px; padding: 0 0 0 14px; font-weight: 700; font-size: 0.9375rem }
+.tut .view { padding-top: 8px } /* the demo header sits in the flow, so no room is reserved for a floating one */

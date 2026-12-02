@@ -292,9 +292,15 @@ test("practice demo on first open: every step, nothing saved, not shown again", 
   await expect(row("Eggs")).toHaveCount(0);
   await demo.getByRole("button", { name: "Undo" }).click();
   await expect(row("Eggs")).toBeVisible();
+  await expect(demo).toContainText("Need 3 Toyo");
+  await demo.getByRole("button", { name: "Buy 1 Toyo, change" }).click();
+  await demo.getByRole("button", { name: "One more Toyo" }).click();
+  await demo.getByRole("button", { name: "One more Toyo" }).click();
   await expect(demo).toContainText("tap Toyo to put it in your basket");
   await demo.locator('.tick[data-item="Toyo"]').click();
   await demo.getByRole("button", { name: "Put 1 item away" }).click();
+  await expect(demo).toContainText("Basket");
+  await expect(demo).toContainText("Settings");
   await demo.getByRole("button", { name: "Start using Meron Pa?" }).click();
   await expect(demo).toHaveCount(0);
   await expect(page.getByText("Nothing here yet")).toBeVisible(); // practice items were not saved

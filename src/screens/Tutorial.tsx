@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import type { Item } from "../data/types";
+import { toBuy, type Item } from "../data/types";
 import { AtHome } from "./AtHome";
 import { List } from "./List";
 import { StockCheck } from "./StockCheck";
@@ -18,6 +18,7 @@ const HINTS = [
   "Rice ran out too. Swipe it to the right 👉",
   "Swipe Eggs to the left 👈 to delete it.",
   "Oops! Tap Undo to bring Eggs back.",
+  "Need 3 Toyo? Tap ×1, then + until it says 3.",
   "At the store: tap Toyo to put it in your basket.",
   "Back home: tap \"Put 1 item away\".",
 ];
@@ -39,12 +40,13 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
     onOut={(i) => { change(i.id, { qty: 0, onList: true, inBasket: false }); at(1, i.id === "r"); }}
     onDelete={(i) => { drop(i); at(2, i.id === "e"); }} />;
   const list = <List items={items} sizes={{}} onEdit={() => {}}
-    onTick={(i, v) => { change(i.id, { inBasket: v }); at(4, i.id === "t" && v); }}
+    onTick={(i, v) => { change(i.id, { inBasket: v }); at(5, i.id === "t" && v); }}
+    onBuy={(i, n) => { change(i.id, { buy: n }); at(4, i.id === "t" && n >= 3); }} onPrice={(i, p) => change(i.id, { price: p ?? undefined })}
     onRemove={(i) => (i.qty > 0 ? change(i.id, { onList: false, inBasket: false }) : drop(i))}
-    onPutAway={(b) => { b.forEach((i) => change(i.id, { onList: false, inBasket: false, qty: i.qty + 1 })); at(5, true); }} />;
+    onPutAway={(b) => { b.forEach((i) => change(i.id, { onList: false, inBasket: false, qty: i.qty + (toBuy(i) || 1), buy: undefined })); at(6, true); }} />;
 
   const dlg = useDialog(done);
-  const tip = <p class="tut-hint" role="status"><small>Practice {step + 1} of 6 · nothing here is saved</small>{HINTS[step]}</p>;
+  const tip = <p class="tut-hint" role="status"><small>Practice {step + 1} of {HINTS.length} · nothing here is saved</small>{HINTS[step]}</p>;
   if (step === 0) return (
     <div role="dialog" aria-modal="true" aria-label="Practice">
       <StockCheck items={items.filter((i) => i.id === "t")} sizes={{}} hint={tip} closeLabel="Skip" onClose={done}
@@ -57,7 +59,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
         <h1>{step >= 4 ? "Shopping List" : "At Home"}</h1>
         <button class="top-btn" onClick={done}>Skip</button>
       </header>
-      {step < 6 ? <>
+      {step < HINTS.length ? <>
         {tip}
         <main class="view">{step >= 4 ? list : home}</main>
         {undo && <div class="toast"><span>{undo.name} deleted</span>
@@ -68,7 +70,9 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           <h2>You're ready!</h2>
           <p><b>Tap a name</b> to edit it: price, icon, how many you usually keep.</p>
           <p><b>Scan</b> opens the camera by itself. New product? Type its name once.</p>
+          <p><b>At the store</b>, Scan in <b>Basket</b> mode ticks items for you.</p>
           <p><b>Share list</b> sends a link so your household sees the same list. No sign-up.</p>
+          <p><b>⚙️ Settings</b>: colours, text size, asking for prices.</p>
           <button class="big" onClick={done}>Start using Meron Pa?</button>
         </div>
       )}
