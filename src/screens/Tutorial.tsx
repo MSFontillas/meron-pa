@@ -17,7 +17,7 @@ const HINTS = [
   "Before shopping, check what's left. Toyo is used up: tap Ubos na.",
   "Rice ran out too. Swipe it to the right 👉",
   "Swipe Eggs to the left 👈 to delete it.",
-  "Oops! Tap Undo to bring Eggs back.",
+  "Tap Undo to bring Eggs back.",
   "Need 3 Toyo? Tap ×1, then + until it says 3.",
   "At the store: tap Toyo to put it in your basket.",
   "Back home: tap \"Put 1 item away\".",
@@ -67,12 +67,12 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       </> : (
         <div class="tut-end">
           <span aria-hidden="true">🎉</span>
-          <h2>You're ready!</h2>
+          <h2>Practice done</h2>
           <p><b>Tap a name</b> to edit it: price, icon, how many you usually keep.</p>
           <p><b>Scan</b> opens the camera by itself. New product? Type its name once.</p>
           <p><b>At the store</b>, Scan in <b>Basket</b> mode ticks items for you.</p>
           <p><b>Share list</b> sends a link so your household sees the same list. No sign-up.</p>
-          <p><b>⚙️ Settings</b>: colours, text size, asking for prices.</p>
+          <p><b>⚙️ Settings</b>: colors, text size, asking for prices.</p>
           <button class="big" onClick={done}>Start using Meron Pa?</button>
         </div>
       )}

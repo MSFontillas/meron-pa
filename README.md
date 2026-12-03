@@ -2,7 +2,7 @@
 
 A simple web app for tracking groceries and household supplies at home, and what to buy.
 Made for Filipino households: barcode scanning, "name it once" for products no database knows,
-palengke quick-add, and a shared list with no sign-up.
+prices, and a shared list with no sign-up.
 
 - **At Home**: what you have, with + / − and "Ran out".
 - **Shopping List**: tick items as you shop; ticked items wait in "In my basket" (tap again to undo) until you put them away.
@@ -21,7 +21,7 @@ Each phone gets a random 128-bit "home" ID. Sharing sends that ID in the link af
 
 ## Product catalog (owner)
 
-`data/` holds our own barcode list: a weekly copy of the Open Food Facts products sold in the Philippines
+`data/` holds our own barcode list: a monthly copy of the Open Food Facts products sold in the Philippines
 (`data/off/`, refreshed by the "Update product catalog" workflow) plus your own rows in `data/products.csv`
 (they win over the copy). Details and columns: `data/README.md`.
 
