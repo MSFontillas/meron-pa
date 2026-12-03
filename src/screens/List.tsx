@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, toBuy as buyCount, type Item } from "../data/types";
 import { savedAsk } from "../data/prefs";
 import { Swipe } from "./Swipe";
-import { Emoji } from "../icons/Icon";
+import { Emoji, UiIcon } from "../icons/Icon";
 import { useEditTip, useFind } from "./AtHome";
 
 interface Props { items: Item[]; sizes: Record<string, string>; onRemove: (i: Item) => void; onEdit: (i: Item) => void; onCheck?: () => void; onTick: (i: Item, v: boolean) => void; onScanToTick?: () => void; onPutAway: (b: Item[]) => void;
@@ -62,7 +62,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
     };
     const meta = [i.barcode && sizes[i.barcode], !onPrice && priceText(i)].filter(Boolean).join(" · ");
     return (
-      <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel="Remove ✕" rightTone="neutral"><div class={i.inBasket ? "check-row got" : "check-row"}>
+      <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel={<><UiIcon n="x" /> Remove</>} rightTone="neutral"><div class={i.inBasket ? "check-row got" : "check-row"}>
         <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>
         <span class={`emoji ${catClass(i.cat)}`} aria-hidden="true"><Emoji e={i.icon} /></span>
         <button class="check lbl" data-edit={i.name} onClick={() => { hide(); onEdit(i); }}>{i.name}<span class="vh">, tap to edit</span></button>
@@ -100,14 +100,14 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
       {find.box}
       {toBuyShown.length + gotShown.length > 0 && tip}
       {toBuyShown.length
-        ? CATS.filter((c) => toBuyShown.some((i) => i.cat === c)).map((c) => <><h2 class="group-h">{c}</h2>{toBuyShown.filter((i) => i.cat === c).map(row)}</>)
+        ? CATS.filter((c) => toBuyShown.some((i) => i.cat === c)).map((c) => <><h2 class="group-h">{c}</h2><div class="group">{toBuyShown.filter((i) => i.cat === c).map(row)}</div></>)
         : toBuy.length ? <div class="empty"><b>No items match</b></div>
         : <div class="empty">{n ? <><b>Everything is in your basket</b>Put it away when you get home.</> : <><b>Nothing to buy yet</b>Before shopping, check what you have left.{onCheck && <button class="big" onClick={onCheck}>Check stock</button>}</>}</div>}
       {n > 0 && (
         <div class="basket">
           <h2 class="group-h">In my basket ({n}){sum(got) > 0 && ` · ${peso(sum(got))}`}</h2>
           <p class="hint">Ticked by mistake? Tap it to put it back on the list.</p>
-          {gotShown.map(row)}
+          {gotShown.length > 0 && <div class="group">{gotShown.map(row)}</div>}
           <button class="big" onClick={() => onPutAway(got)}>Put {n} {n === 1 ? "item" : "items"} away</button>
         </div>
       )}

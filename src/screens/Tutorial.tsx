@@ -4,6 +4,7 @@ import { AtHome } from "./AtHome";
 import { List } from "./List";
 import { StockCheck } from "./StockCheck";
 import { useDialog } from "./useDialog";
+import { UiIcon } from "../icons/Icon";
 
 const KEY = "tutorialSeen";
 export function tutorialSeen(): boolean { try { return localStorage.getItem(KEY) === "1"; } catch { return true; } }
@@ -15,8 +16,8 @@ const sample = (id: string, name: string, icon: string, qty: number): Item =>
 
 const HINTS = [
   "Before shopping, check what's left. Toyo is used up: tap Ubos na.",
-  "Rice ran out too. Swipe it to the right 👉",
-  "Swipe Eggs to the left 👈 to delete it.",
+  "Rice ran out too. Swipe it to the right.",
+  "Swipe Eggs to the left to delete it.",
   "Tap Undo to bring Eggs back.",
   "Need 3 Toyo? Tap ×1, then + until it says 3.",
   "At the store: tap Toyo to put it in your basket.",
@@ -56,7 +57,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
   return (
     <div class="tut" role="dialog" aria-modal="true" aria-label="Practice" tabIndex={-1} ref={dlg.ref as never}>
       <header class="top">
-        <h1>{step >= 4 ? "Shopping List" : "At Home"}</h1>
+        <h1>{step >= HINTS.length ? "Practice" : step >= 4 ? "Shopping List" : "At Home"}</h1>
         <button class="top-btn" onClick={done}>Skip</button>
       </header>
       {step < HINTS.length ? <>
@@ -66,13 +67,14 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           <button class="toast-undo" onClick={() => { setItems((xs) => [...xs, undo]); setUndo(null); if (step === 3 && undo.id === "e") setTimeout(() => setStep(4), 1200); /* let them see Eggs come back */ }}>Undo</button></div>}
       </> : (
         <div class="tut-end">
-          <span aria-hidden="true">🎉</span>
           <h2>Practice done</h2>
-          <p><b>Tap a name</b> to edit it: price, icon, how many you usually keep.</p>
-          <p><b>Scan</b> opens the camera by itself. New product? Type its name once.</p>
-          <p><b>At the store</b>, Scan in <b>Basket</b> mode ticks items for you.</p>
-          <p><b>Share list</b> sends a link so your household sees the same list. No sign-up.</p>
-          <p><b>⚙️ Settings</b>: colors, text size, asking for prices.</p>
+          <ul class="tut-list">
+            <li><UiIcon n="edit" /><span><b>Tap a name</b> to edit it: price, icon, how many you usually keep.</span></li>
+            <li><UiIcon n="scan" /><span><b>Scan</b> opens the camera by itself. New product? Type its name once.</span></li>
+            <li><UiIcon n="basket" /><span><b>At the store</b>, Scan in <b>Basket</b> mode ticks items for you.</span></li>
+            <li><UiIcon n="share" /><span><b>Share list</b> sends a link so your household sees the same list. No sign-up.</span></li>
+            <li><UiIcon n="settings" /><span><b>Settings</b>: colors, text size, asking for prices.</span></li>
+          </ul>
           <button class="big" onClick={done}>Start using Meron Pa?</button>
         </div>
       )}

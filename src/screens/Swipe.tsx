@@ -3,8 +3,8 @@ import { useRef, useState } from "preact/hooks";
 
 interface Props {
   children: ComponentChildren;
-  onRight?: () => void; rightLabel?: string; rightTone?: string; // e.g. "neutral" when right means remove, not a good thing
-  onLeft?: () => void; leftLabel?: string;
+  onRight?: () => void; rightLabel?: ComponentChildren; rightTone?: string; // e.g. "neutral" when right means remove, not a good thing
+  onLeft?: () => void; leftLabel?: ComponentChildren;
 }
 
 /** Sideways swipe on a row. Vertical moves stay scrolls; buttons inside still get taps. */

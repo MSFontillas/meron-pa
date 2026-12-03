@@ -7,11 +7,12 @@ const EMOJI = {
   "🍽": "fork-and-knife-with-plate", "🧺": "basket", "🧴": "lotion-bottle", "🧽": "sponge", "🍼": "baby-bottle", "📦": "package",
   "🪥": "toothbrush", "🧼": "soap", "🧻": "roll-of-paper", "🧪": "test-tube", "🗑": "wastebasket", "🍚": "cooked-rice", "🍜": "steaming-bowl",
   "🥚": "egg", "🥛": "glass-of-milk", "☕": "hot-beverage", "🍵": "teacup-without-handle", "🥫": "canned-food", "🫙": "jar", "🫗": "pouring-liquid",
-  "🧂": "salt", "🍞": "bread", "🍪": "cookie", "🥤": "cup-with-straw", "🍗": "poultry-leg", "🐟": "fish", "🥬": "leafy-green", "🍌": "banana", "✏": "pencil",
+  "🧂": "salt", "🍞": "bread", "🍪": "cookie", "🥤": "cup-with-straw", "🍗": "poultry-leg", "🐟": "fish", "🥬": "leafy-green", "🍌": "banana",
   "🍟": "french-fries", "🍦": "soft-ice-cream", "🍫": "chocolate-bar", "🍬": "candy", "🧀": "cheese-wedge", "🍰": "shortcake",
   "🥜": "peanuts", "🍺": "beer-mug", "🍷": "wine-glass", "🥣": "bowl-with-spoon", "🧃": "beverage-box",
 };
-const UI = { home: "house-fill", scan: "barcode-fill", list: "shopping-cart-fill", basket: "basket-fill", settings: "gear-six-fill", share: "share-network-fill", admin: "cloud-arrow-up-fill" };
+const UI = { home: "house-fill", scan: "barcode-fill", list: "shopping-cart-fill", basket: "basket-fill", settings: "gear-six-fill", share: "share-network-fill", admin: "cloud-arrow-up-fill",
+  edit: "pencil-simple-fill", trash: "trash-fill", x: "x-bold", box: "package-fill" };
 const svg = (p, name) => {
   const ic = p.icons[name]; if (!ic) throw new Error(`missing icon ${p.prefix}:${name}`);
   return `<svg viewBox="0 0 ${ic.width ?? p.width ?? 16} ${ic.height ?? p.height ?? 16}" aria-hidden="true" focusable="false">${ic.body}</svg>`;

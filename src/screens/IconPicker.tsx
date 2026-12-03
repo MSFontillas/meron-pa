@@ -7,10 +7,10 @@ const LABEL: Record<string, string> = {
   "🍽": "Plate", "🧺": "Basket", "🧴": "Bottle", "🧽": "Sponge", "🍼": "Baby bottle", "📦": "Box", "🪥": "Toothbrush", "🧼": "Soap",
   "🧻": "Tissue roll", "🧪": "Test tube", "🗑": "Trash", "🍚": "Rice", "🍜": "Noodles", "🥚": "Egg", "🥛": "Milk", "☕": "Coffee",
   "🍵": "Tea", "🥫": "Canned food", "🫙": "Jar", "🫗": "Liquid", "🧂": "Salt", "🍞": "Bread", "🍪": "Cookie", "🥤": "Soft drink",
-  "🍗": "Chicken", "🐟": "Fish", "🥬": "Greens", "🍌": "Banana", "✏": "Pencil", "🍟": "Fries", "🍦": "Ice cream", "🍫": "Chocolate",
+  "🍗": "Chicken", "🐟": "Fish", "🥬": "Greens", "🍌": "Banana", "🍟": "Fries", "🍦": "Ice cream", "🍫": "Chocolate",
   "🍬": "Candy", "🧀": "Cheese", "🍰": "Cake", "🥜": "Peanuts", "🍺": "Beer", "🍷": "Wine", "🥣": "Bowl", "🧃": "Juice box",
 };
-const ICONS = Object.keys(EMOJI).filter((k) => k !== "✏"); // the pencil is a screen decoration, not a product
+const ICONS = Object.keys(EMOJI);
 
 /** Shows the current icon; the button opens a grid of every bundled icon. */
 export function IconPicker({ value, onPick }: { value: string; onPick: (icon: string) => void }) {

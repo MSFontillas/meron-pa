@@ -147,7 +147,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
       {pending?.kind === "name" && (
         <div class="result">
           <div class="result-top">
-            <span class="pic" aria-hidden="true"><Emoji e="📦" /></span>
+            <span class="pic" aria-hidden="true"><UiIcon n="box" /></span>
             <div><h3>New product</h3><p class="meta">Type its name once. Next time it's found instantly.</p></div>
           </div>
           <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} autoFocus />
@@ -192,7 +192,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
 
       {pending?.kind === "fix" && (
         <form class="result" onSubmit={(e) => { e.preventDefault(); finish(true); }}>
-          <div class="result-top"><span class="pic" aria-hidden="true"><Emoji e="✏️" /></span><div><h3>Fix in catalog</h3><p class="meta">Barcode {pending.r.code}. Saved for everyone after the next update.</p></div></div>
+          <div class="result-top"><span class="pic" aria-hidden="true"><UiIcon n="edit" /></span><div><h3>Fix in catalog</h3><p class="meta">Barcode {pending.r.code}. Saved for everyone after the next update.</p></div></div>
           <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label="Product name" maxLength={40} />
           <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pending.r.product?.icon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />
           <div class="two"><button class="big" type="submit" disabled={!name.trim()}>Save to catalog</button><button class="big outline" type="button" onClick={() => setPending(null)}>Cancel</button></div>
@@ -212,7 +212,6 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
         {from === "catalog" && <p class="meta" role="status">From the Meron Pa? catalog</p>}
         <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => setAsk((e.target as HTMLInputElement).checked)} /> {ASK_LABEL}</label>
         <button class="link" onClick={onManual}>No barcode? Add it by hand</button>
-        <p class="hint">Got a share QR from someone at home? Point the camera at it.</p>
       </div>
     </>
   );

@@ -409,8 +409,9 @@ test("a long list scrolls; rows keep their full height (were squashed to fit the
 test("touch targets are at least 44px", async ({ page }) => {
   await open(page);
   await addByHand(page, "Toyo", 1);
+  await expect(card(page, "Toyo")).toBeVisible(); // measure the row too, not just the screen before it appears
   const small = await page.evaluate(() => [...document.querySelectorAll("button, select, input")].map((e) => {
-    const r = (e as HTMLElement).getBoundingClientRect(); return { t: ((e as HTMLElement).innerText || e.getAttribute("aria-label") || "").slice(0, 20), w: r.width, h: r.height };
+    const r = (e as HTMLElement).getBoundingClientRect(); return { t: (e.getAttribute("aria-label") || (e as HTMLElement).innerText || "").slice(0, 20), w: r.width, h: r.height };
   }).filter((x) => x.w && x.h && (x.w < 44 || x.h < 44)));
   // At Home's −/+ are 40px (WCAG 2.2 AA asks 24px) so long names get two lines; everything else stays 44px
   expect(small.filter((x) => x.t !== "Toyo" && !(/^One (less|more)/.test(x.t) && x.w >= 40 && x.h >= 40))).toEqual([]);

@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { CATS, catClass, type Item } from "../data/types";
 import { editTipSeen, seeEditTip } from "../data/prefs";
 import { Swipe } from "./Swipe";
-import { Emoji } from "../icons/Icon";
+import { Emoji, UiIcon } from "../icons/Icon";
 
 interface Props { items: Item[]; sizes: Record<string, string>; onInc: (i: Item) => void; onDec: (i: Item) => void; onOut: (i: Item) => void; onDelete: (i: Item) => void; onEdit: (i: Item) => void; onAdd?: () => void; onCheck?: () => void; tip?: boolean }
 
@@ -13,17 +13,17 @@ export function useFind(count: number) {
   const box = on && (
     <div class="find">
       <input type="search" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} placeholder="Find an item" aria-label="Find an item" maxLength={40} />
-      {q && <button class="find-x" aria-label="Clear search" onClick={() => setQ("")}>✕</button>}
+      {q && <button class="find-x" aria-label="Clear search" onClick={() => setQ("")}><UiIcon n="x" /></button>}
     </div>
   );
   return { box, q: on ? q.trim().toLowerCase() : "" };
 }
 
-/** One-time tip above the first row; gone after the first edit or ✕. */
+/** One-time tip above the first row; gone after the first edit or its close button. */
 export function useEditTip(show?: boolean) {
   const [on, setOn] = useState(() => !!show && !editTipSeen());
   const hide = () => { if (on) { seeEditTip(); setOn(false); } };
-  const tip = on && <p class="tip">Tap a name to edit it<button class="tip-x" aria-label="Hide tip" onClick={hide}>✕</button></p>;
+  const tip = on && <p class="tip">Tap a name to edit it<button class="tip-x" aria-label="Hide tip" onClick={hide}><UiIcon n="x" /></button></p>;
   return { tip, hide };
 }
 
@@ -42,8 +42,8 @@ export function AtHome({ items, sizes, onInc, onDec, onOut, onDelete, onEdit, on
       {CATS.filter((c) => shown.some((i) => i.cat === c)).map((c) => (
         <>
           <h2 class="group-h">{c}</h2>
-          {shown.filter((i) => i.cat === c).map((i) => (
-            <Swipe key={i.id} onRight={() => onOut(i)} rightLabel="🛒 Ran out" onLeft={() => onDelete(i)} leftLabel="Delete 🗑️">
+          <div class="group">{shown.filter((i) => i.cat === c).map((i) => (
+            <Swipe key={i.id} onRight={() => onOut(i)} rightLabel={<><UiIcon n="list" /> Ran out</>} onLeft={() => onDelete(i)} leftLabel={<><UiIcon n="trash" /> Delete</>}>
             <div class="item" data-item={i.name}>
               <span class={`pic ${catClass(i.cat)}`} aria-hidden="true"><Emoji e={i.icon} /></span>
               <div class="item-main">
@@ -57,7 +57,7 @@ export function AtHome({ items, sizes, onInc, onDec, onOut, onDelete, onEdit, on
               </div>
             </div>
             </Swipe>
-          ))}
+          ))}</div>
         </>
       ))}
       {onAdd && <button class="link" onClick={onAdd}>Add something by hand</button>}

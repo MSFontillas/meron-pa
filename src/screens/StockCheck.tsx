@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CATS, catClass, type Item } from "../data/types";
 import { useDialog } from "./useDialog";
-import { Emoji } from "../icons/Icon";
+import { Emoji, UiIcon } from "../icons/Icon";
 
 export type Stock = { qty: number; onList: boolean };
 interface Props {
@@ -65,7 +65,7 @@ export function StockCheck({ items, sizes, onAnswer, onClose, hint, closeLabel }
         </div>
       ) : (
         <div class="tut-end">
-          <span aria-hidden="true">🛒</span>
+          <span aria-hidden="true"><UiIcon n="list" /></span>
           <h2 tabIndex={-1} ref={head}>{added ? `${added} ${added === 1 ? "thing" : "things"} added to your list` : "You have everything"}</h2>
           <button class="big" onClick={() => onClose(true)}>Go to my list</button>
         </div>

@@ -198,7 +198,6 @@ export function App() {
     <div class="app" style={{ "--hd-h": `${topH}px` }}>
       <header class={topGone && !modal ? "top gone" : "top"} ref={topRef} {...(modal || topGone ? { inert: true } : {})}>
         <h1>{title}</h1>
-        <span class="hd-deco" aria-hidden="true" />
         <div class="top-row">
           {token && <button class="hd-ic hd-admin" aria-label={`Admin${waiting > 0 ? ` (${waiting})` : ""}`} onClick={() => setAdminOpen(true)}><UiIcon n="admin" />{waiting > 0 && <span class="dot" aria-hidden="true">{waiting}</span>}</button>}
           <button class="share-btn" aria-label="Share list" onClick={() => setSharing(true)}><UiIcon n="share" />Share<span class="share-more"> list</span></button>

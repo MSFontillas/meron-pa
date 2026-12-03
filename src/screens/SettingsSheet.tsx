@@ -25,7 +25,7 @@ export function SettingsSheet({ onClose, onDemo }: { onClose: () => void; onDemo
         <h2 id="set-h">Settings</h2>
         <Radios label="Colors" name="theme" opts={THEMES} value={theme} onPick={(v) => { setTheme(v); setT(v); }} />
         <Radios label="Display size" name="size" opts={SIZES} value={size} onPick={(v) => { saveSize(v); setS(v); }} />
-        <p class="hint">Larger is easier to read; smaller fits more items. Switch back anytime.</p>
+        <p class="hint">Larger is easier to read; smaller fits more items.</p>
         <label class="ask"><input type="checkbox" checked={ask} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; saveAsk(v); setA(v); }} /> {ASK_LABEL}</label>
         <button class="big outline" onClick={onDemo}>Show the practice demo again</button>
         <p class="meta">About: product data from <a href="https://github.com/MSFontillas/meron-pa/blob/main/data/README.md" target="_blank" rel="noopener noreferrer">Open Food Facts contributors (ODbL) and Meron Pa?</a></p>
