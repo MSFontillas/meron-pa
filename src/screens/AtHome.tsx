@@ -12,7 +12,7 @@ export function useFind(count: number) {
   const on = count > 12;
   const box = on && (
     <div class="find">
-      <input type="search" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} placeholder="Find an item" aria-label="Find an item" maxLength={40} />
+      <input type="search" autocomplete="off" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} placeholder="Find an item…" aria-label="Find an item" maxLength={40} />
       {q && <button class="find-x" aria-label="Clear search" onClick={() => setQ("")}><UiIcon n="x" /></button>}
     </div>
   );

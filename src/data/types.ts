@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { EMOJI } from "../icons/data.ts";
 
 export const CATS = ["Food & drinks", "Laundry", "Bathroom", "Cleaning", "Baby", "Other"] as const;
@@ -136,10 +137,11 @@ export function parsePeso(text: string): number | null {
   return c <= LIMITS.price ? c : null;
 }
 
+const PESO = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 });
+const PESO_CENTS = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 });
 /** centavos -> "₱45", "₱45.50", "₱1,240". */
 export function peso(centavos: number): string {
-  const whole = Math.floor(centavos / 100), cents = centavos % 100;
-  return "₱" + whole.toLocaleString("en-US") + (cents ? "." + String(cents).padStart(2, "0") : "");
+  return (centavos % 100 ? PESO_CENTS : PESO).format(centavos / 100);
 }
 
 /** Text for an edit box: 4550 -> "45.5", 4500 -> "45". */

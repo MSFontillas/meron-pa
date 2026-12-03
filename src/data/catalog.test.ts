@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { beforeEach, describe, expect, it } from "vitest";
 import { lookupCatalog, resetCatalog } from "./catalog";
 import { editedIcon, keptIcon, type Item } from "./types";

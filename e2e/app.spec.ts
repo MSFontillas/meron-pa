@@ -155,7 +155,7 @@ test("scan to List warns when you still have some; scan to At Home takes it off 
   await expect(page.getByRole("heading", { name: "You still have 1 Purefoods Corned Beef" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "No", exact: true }).click();
   await show(page, "4801234012342");
-  await page.getByRole("button", { name: "Add to List" }).click();
+  await page.getByRole("button", { name: "Add to list" }).click();
   await expect(page.getByText("Purefoods Corned Beef added to your list")).toBeVisible();
 
   await nav(page, "At Home").click(); // leave and come back: the switch is remembered
@@ -457,7 +457,7 @@ test("optional prices: tick box, price card, list total, edit sheet, undo", asyn
   await mode(page, "List").click();
   await page.waitForTimeout(500);
   await show(page, "4801234012342");
-  await page.getByRole("button", { name: "Add to List" }).click(); // "you still have 1" question
+  await page.getByRole("button", { name: "Add to list" }).click(); // "you still have 1" question
   await expect(page.getByText("No price saved yet")).toBeVisible();
   await page.getByLabel("Price (₱)").fill("abc");
   await page.getByRole("button", { name: "Save price" }).click();
@@ -567,7 +567,7 @@ test("scan: a share QR opens the join question; other QR codes do nothing", asyn
   await showQr(page, "http://localhost:5173/#join=" + "a".repeat(22));
   await expect(page.getByRole("heading", { name: "Join this shared list?" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /^Join/ }).first().click();
-  await expect(page.getByRole("heading", { name: "Shopping List" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Shopping list" })).toBeVisible();
 });
 
 test("list: tap the text to edit how many to buy and the price; the box ticks; no ✕ button", async ({ page }) => {

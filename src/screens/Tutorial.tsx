@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { useState } from "preact/hooks";
 import { toBuy, type Item } from "../data/types";
 import { AtHome } from "./AtHome";
@@ -57,8 +58,8 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
   return (
     <div class="tut" role="dialog" aria-modal="true" aria-label="Practice" tabIndex={-1} ref={dlg.ref as never}>
       <header class="top">
-        <h1>{step >= HINTS.length ? "Practice" : step >= 4 ? "Shopping List" : "At Home"}</h1>
-        <button class="top-btn" onClick={done}>Skip</button>
+        <h1>{step >= HINTS.length ? "Practice" : step >= 4 ? "Shopping list" : "At Home"}</h1>
+        <button class="top-btn" onClick={done}>{step >= HINTS.length ? "Close" : "Skip"}</button>
       </header>
       {step < HINTS.length ? <>
         {tip}

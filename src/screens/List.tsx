@@ -69,7 +69,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
         <div class="meta-line">
           {onPrice && (pricing === i.id
             ? <div class="price-edit">{/* focus on every mount: ticking moves the row into the basket, which remounts it (and blurs the old box, hence the delayed blur check) */}
-                <input value={text} inputMode="decimal" maxLength={10} placeholder="e.g. 45.50" ref={(el) => { if (el && document.activeElement !== el) el.focus(); }} aria-label={`Price of ${i.name} in pesos`}
+                <input autocomplete="off" value={text} inputMode="decimal" maxLength={10} placeholder="e.g. 45.50" ref={(el) => { if (el && document.activeElement !== el) el.focus(); }} aria-label={`Price of ${i.name} in pesos`}
                   aria-invalid={bad} aria-describedby={bad ? `pe-${i.id}` : undefined}
                   onInput={(e) => { setText((e.target as HTMLInputElement).value); setBad(false); }}
                   onKeyDown={(e) => { if (e.key === "Enter") savePrice(i); if (e.key === "Escape") close(); }}

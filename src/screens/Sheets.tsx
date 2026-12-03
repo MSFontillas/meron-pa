@@ -31,22 +31,22 @@ export function EditSheet({ item, listMode, onSave, onRemove, onClose }: {
     <div class="sheet-bg" role="dialog" aria-modal="true" aria-labelledby="sheet-h" tabIndex={-1} ref={dlg.ref as never} onClick={(e) => e.target === e.currentTarget && leave()}>
       <form class="sheet" onSubmit={save}>
         <h2 id="sheet-h">{listMode ? "Edit list item" : item ? "Edit item" : "Add item"}</h2>
-        <div class="field"><label for="f-name">Name</label><input id="f-name" value={v.name} onInput={set("name")} maxLength={40} required autoFocus={!item} /></div>
+        <div class="field"><label for="f-name">Name</label><input autocomplete="off" id="f-name" value={v.name} onInput={set("name")} maxLength={40} required autoFocus={!item} /></div>
         <div class="field"><label for="f-cat">Kind</label>
           <select id="f-cat" value={v.cat} onChange={set("cat")}>{CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
         <IconPicker value={v.iconChosen || item ? v.icon : pickIcon(v.name, v.cat)} onPick={(icon) => setV({ ...v, icon, iconChosen: true })} />
         {listMode && <div class="field"><label for="f-buy">How many to buy</label>
-          <input id="f-buy" type="number" min={1} max={999} inputMode="numeric" value={v.buy || ""} onInput={set("buy")} placeholder="e.g. 6" aria-describedby="f-buy-hint" />
+          <input autocomplete="off" id="f-buy" type="number" min={1} max={999} inputMode="numeric" value={v.buy || ""} onInput={set("buy")} placeholder="e.g. 6" aria-describedby="f-buy-hint" />
           <small id="f-buy-hint" class="hint">Leave empty to let the app work it out from your usual amount.</small></div>}
         {!listMode && <div class="field-row">
-          <div class="field"><label for="f-qty">How many at home?</label><input id="f-qty" type="number" min={0} max={999} inputMode="numeric" value={v.qty} onInput={set("qty")} /></div>
-          <div class="field"><label for="f-unit">Unit</label><input id="f-unit" value={v.unit} onInput={set("unit")} maxLength={12} placeholder="packs, kg, sachets" /></div>
+          <div class="field"><label for="f-qty">How many at home?</label><input autocomplete="off" id="f-qty" type="number" min={0} max={999} inputMode="numeric" value={v.qty} onInput={set("qty")} /></div>
+          <div class="field"><label for="f-unit">Unit</label><input autocomplete="off" id="f-unit" value={v.unit} onInput={set("unit")} maxLength={12} placeholder="packs, kg, sachets" /></div>
         </div>}
         <div class="field"><label for="f-price">Price (₱, optional)</label>
-          <input id="f-price" value={v.price} onInput={set("price")} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} aria-invalid={badPrice} aria-describedby={badPrice ? "f-price-err" : undefined} />
+          <input autocomplete="off" id="f-price" value={v.price} onInput={set("price")} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} aria-invalid={badPrice} aria-describedby={badPrice ? "f-price-err" : undefined} />
           {badPrice && <small id="f-price-err" class="hint" role="alert">That doesn't look like a price. Use numbers like 45 or 45.50.</small>}</div>
         {!listMode && <div class="field"><label for="f-want">Usually keep (optional)</label>
-          <input id="f-want" type="number" min={0} max={999} inputMode="numeric" value={v.want || ""} onInput={set("want")} placeholder="e.g. 12" aria-describedby="f-want-hint" />
+          <input autocomplete="off" id="f-want" type="number" min={0} max={999} inputMode="numeric" value={v.want || ""} onInput={set("want")} placeholder="e.g. 12" aria-describedby="f-want-hint" />
           <small id="f-want-hint" class="hint">Your shopping list will say how many to buy.</small></div>}
         {onRemove && <button type="button" class="big danger" onClick={onRemove}>{listMode ? "Remove from list" : "Delete this item"}</button>}
         {asking

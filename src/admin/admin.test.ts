@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { checkRow, csvProducts, mergeRows, type CatalogRow } from "../data/catalogRows";
 import { pushRows, checkToken } from "./github";

@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { describe, expect, it } from "vitest";
 import { codeVariants, lookupBarcode } from "./lookup";
 import { reachable, within } from "./net";

@@ -129,7 +129,7 @@ export function App() {
 
   const list = items ?? [];
   const toBuy = list.filter((i) => i.onList && !i.inBasket).length;
-  const title = tab === "home" ? "At Home" : tab === "scan" ? "Scan" : "Shopping List";
+  const title = tab === "home" ? "At Home" : tab === "scan" ? "Scan" : "Shopping list";
 
   const resolve = async (code: string): Promise<ScanResult> => {
     // Named by this household before: answer from memory at once (network read only if not loaded yet).

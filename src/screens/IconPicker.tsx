@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore-file: I2 -- emoji here are keys for the bundled Fluent product pictures, not UI icons
 import { useRef, useState } from "preact/hooks";
 import { EMOJI } from "../icons/data";
 import { Emoji } from "../icons/Icon";

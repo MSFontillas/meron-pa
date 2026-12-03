@@ -1,3 +1,4 @@
+/* avoid-ai-design-ignore-file: SD2 -- the dark palette is the chosen "Kuromi-inspired" look from the brief */
 :root {
   --bg: #EAF5FF; --surface: #FFFFFF; --ink: #1E2A44; --muted: #4F5F7D; --line: #CFE3F5;
   --leaf: #1F6FBF; --on-leaf: #FFFFFF; --leaf-soft: #D9ECFF;
@@ -250,3 +251,16 @@ p { margin: 0 }
 .tut-list .ico { width: 26px; height: 26px; color: var(--leaf); margin-top: 1px }
 .tut-list b { color: var(--ink) }
 .swipe-bg .ico { width: 22px; height: 22px }
+/* Polish pass: phone touch behaviour, number alignment, 200% text */
+button { touch-action: manipulation } /* fast taps on − / + never zoom the page */
+button:active:not(:disabled) { filter: brightness(.92) } /* the tap highlight is off, so pressing shows here */
+.sheet, .sc, .view, .tut-end { overscroll-behavior: contain } /* scrolling a sheet to its end never drags the page behind */
+h1, h2, h3 { text-wrap: balance }
+.total, .meta-line .chip, .dot, .count, .basket .group-h { font-variant-numeric: tabular-nums }
+.list-top { flex-wrap: wrap } /* large text: "Scan to tick items" drops under the count instead of squeezing it */
+.meta-line { flex-wrap: wrap }
+.meta-line .chip { white-space: normal; text-align: left } /* a long price line wraps instead of hiding its end */
+.dot { min-width: 1.7em; height: 1.7em; border-radius: 999px; padding: 0 .45em; line-height: 1 } /* grows with the text size */
+.tab .dot { right: auto; left: calc(50% + 8px) } /* grows to the right, off the cart icon */
+.hd-ic .dot { min-width: 1.5em; height: 1.5em; line-height: 1.5em }
+h2[tabindex="-1"]:focus-visible, [role="dialog"]:focus-visible { outline: none } /* focus moved here by the app for screen readers; not a control */

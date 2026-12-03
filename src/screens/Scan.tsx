@@ -150,7 +150,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             <span class="pic" aria-hidden="true"><UiIcon n="box" /></span>
             <div><h3>New product</h3><p class="meta">Type its name once. Next time it's found instantly.</p></div>
           </div>
-          <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} autoFocus />
+          <input autocomplete="off" class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="e.g. Ube jam" aria-label="Product name" maxLength={40} autoFocus />
           {admin && <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />}
           {admin && (
             <>
@@ -159,7 +159,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             </>
           )}
           {ask && <PriceBox id="pr-new" text={priceText} err={priceErr} onInput={(t) => { setPriceText(t); setPriceErr(false); }} onEnter={() => finish(true)} />}
-          <button class="big" disabled={!name.trim()} onClick={() => finish(true)}>Add to {mode === "home" ? "At Home" : mode === "list" ? "List" : "basket"}</button>
+          <button class="big" disabled={!name.trim()} onClick={() => finish(true)}>Add to {mode === "home" ? "At Home" : mode === "list" ? "list" : "basket"}</button>
           <button class="link" onClick={() => finish(false)}>Cancel</button>
         </div>
       )}
@@ -170,7 +170,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
             <div><h3 id="have-h">You still have {pending.qty} {p.name}</h3><p class="meta">Add it to your shopping list anyway?</p></div>
           </div>
           <div class="two">
-            <button class="big" onClick={() => finish(true)}>Add to List</button>
+            <button class="big" onClick={() => finish(true)}>Add to list</button>
             <button class="big outline" onClick={() => finish(false)}>No</button>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
       {pending?.kind === "fix" && (
         <form class="result" onSubmit={(e) => { e.preventDefault(); finish(true); }}>
           <div class="result-top"><span class="pic" aria-hidden="true"><UiIcon n="edit" /></span><div><h3>Fix in catalog</h3><p class="meta">Barcode {pending.r.code}. Saved for everyone after the next update.</p></div></div>
-          <input class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label="Product name" maxLength={40} />
+          <input autocomplete="off" class="new-name" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label="Product name" maxLength={40} />
           <AdminFields kind={aKind} size={aSize} err={aErr} onKind={setAKind} onSize={setASize} icon={aIcon || pending.r.product?.icon || pickIcon(name, aKind as (typeof CATS)[number])} onIcon={setAIcon} />
           <div class="two"><button class="big" type="submit" disabled={!name.trim()}>Save to catalog</button><button class="big outline" type="button" onClick={() => setPending(null)}>Cancel</button></div>
         </form>
@@ -221,7 +221,7 @@ function PriceBox({ id, text, err, focus, onInput, onEnter }: { id: string; text
   return (
     <div class="field">
       <label for={id}>Price (₱){focus ? "" : ", optional"}</label>
-      <input id={id} class="new-name" value={text} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} autoFocus={focus}
+      <input autocomplete="off" id={id} class="new-name" value={text} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} autoFocus={focus}
         aria-invalid={err} aria-describedby={err ? id + "-err" : undefined}
         onInput={(e) => onInput((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === "Enter" && onEnter) { e.preventDefault(); onEnter(); } }} />
       {err && <small id={id + "-err"} class="hint" role="alert">That doesn't look like a price. Use numbers like 45 or 45.50.</small>}
@@ -236,7 +236,7 @@ function AdminFields({ kind, size, err, icon, onKind, onSize, onIcon }: { kind: 
       <div class="field"><label for="a-kind">Kind</label>
         <select id="a-kind" value={kind} onChange={(e) => onKind((e.target as HTMLSelectElement).value)}>{CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
       <div class="field"><label for="a-size">Size, optional</label>
-        <input id="a-size" value={size} onInput={(e) => onSize((e.target as HTMLInputElement).value)} maxLength={30} placeholder="e.g. 150 g" aria-invalid={!!err} />
+        <input autocomplete="off" id="a-size" value={size} onInput={(e) => onSize((e.target as HTMLInputElement).value)} maxLength={30} placeholder="e.g. 150 g" aria-invalid={!!err} />
         {err && <small class="hint" role="alert">{err}</small>}</div>
     </div>
     <IconPicker value={icon} onPick={onIcon} />
