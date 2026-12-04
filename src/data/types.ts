@@ -158,3 +158,8 @@ export function priceAge(at: number, now = Date.now()): string {
 
 /** What one list line is expected to cost: price x how many to buy (at least 1). */
 export const lineCost = (it: Pick<Item, "price" | "qty" | "want" | "buy">) => (it.price ? it.price * (toBuy(it) || 1) : 0);
+
+/** Pure: what a "+" or "−" tap leads to, given the amount we expect right now. */
+export function nextQty(expected: number, delta: 1 | -1): { ranOut: boolean; qty: number } {
+  return delta === -1 && expected <= 1 ? { ranOut: true, qty: 0 } : { ranOut: false, qty: expected + delta };
+}

@@ -168,3 +168,15 @@ describe("pickIcon: right aisle only", () => {
     expect(pickIcon("Pampers diapers", "Baby")).toBe("🍼");
   });
 });
+
+import { nextQty } from "./types";
+describe("nextQty (fast taps)", () => {
+  it("two quick − taps from 2 end as ran out, not qty 0 off the list", () => {
+    const a = nextQty(2, -1);
+    expect(a).toEqual({ ranOut: false, qty: 1 });
+    expect(nextQty(a.qty, -1)).toEqual({ ranOut: true, qty: 0 });
+  });
+  it("+ then − keeps count", () => {
+    expect(nextQty(nextQty(1, 1).qty, -1)).toEqual({ ranOut: false, qty: 1 });
+  });
+});

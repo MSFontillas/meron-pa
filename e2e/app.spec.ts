@@ -848,3 +848,14 @@ test("display size Larger is remembered", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("radio", { name: "Larger" })).toBeChecked();
 });
+
+test("two fast − taps at 2 leave the item on the list, not lost", async ({ page }) => {
+  await open(page);
+  await addByHand(page, "Eggs", 2);
+  const less = card(page, "Eggs").getByRole("button", { name: "One less Eggs" });
+  await less.dispatchEvent("click");
+  await less.dispatchEvent("click");
+  await expect(card(page, "Eggs")).toHaveCount(0); // gone from At Home
+  await nav(page, "List").click();
+  await expect(page.locator('.tick[data-item="Eggs"]')).toHaveCount(1); // and on the List
+});

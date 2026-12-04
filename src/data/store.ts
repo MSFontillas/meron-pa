@@ -8,7 +8,7 @@ import {
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { appCheckKey, firebaseConfig, useEmulator } from "../config";
 import { reachable } from "./net";
-import { CATS, LIMITS, cleanName, editedIcon, keptIcon, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
+import { CATS, LIMITS, cleanName, editedIcon, keptIcon, nextQty, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
 
 let db: Firestore;
 let auth: Auth;
@@ -123,8 +123,15 @@ export function addToList(home: string, items: Item[], t: NewThing, fail: Fail, 
   return ref.id;
 }
 
+// The rendered item can be stale for a moment after a tap, so fast taps remember the amount they expect.
+const expectedQty = new Map<string, { qty: number; at: number }>();
+
 export function changeQty(home: string, item: Item, delta: 1 | -1, fail: Fail): void {
-  if (delta === -1 && item.qty <= 1) return ranOut(home, item, fail);
+  const p = expectedQty.get(item.id);
+  const expected = p && Date.now() - p.at < 2000 ? p.qty : item.qty;
+  const next = nextQty(expected, delta);
+  expectedQty.set(item.id, { qty: next.qty, at: Date.now() });
+  if (next.ranOut) return ranOut(home, item, fail);
   updateDoc(itemRef(home, item.id), { qty: increment(delta), ...stamp() }).catch(fail);
 }
 
