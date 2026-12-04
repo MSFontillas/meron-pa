@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 
 import { useDialog } from "./useDialog";
-import { CATS, parsePeso, pesoInput, pickIcon, type Cat, type Item } from "../data/types";
+import { CATS, parsePeso, pesoInput, pickIcon, tidySize, type Cat, type Item } from "../data/types";
 import { IconPicker } from "./IconPicker";
 
 export interface EditValues { name: string; cat: Cat; qty: number; unit: string; want: number; buy: number; price: string; icon: string; iconChosen: boolean }
@@ -38,10 +38,10 @@ export function EditSheet({ item, listMode, onSave, onRemove, onClose }: {
         {listMode && <div class="field"><label for="f-buy">How many to buy</label>
           <input autocomplete="off" id="f-buy" type="number" min={1} max={999} inputMode="numeric" value={v.buy || ""} onInput={set("buy")} placeholder="e.g. 6" aria-describedby="f-buy-hint" />
           <small id="f-buy-hint" class="hint">Leave empty to let the app work it out from your usual amount.</small></div>}
-        {!listMode && <div class="field-row">
-          <div class="field"><label for="f-qty">How many at home?</label><input autocomplete="off" id="f-qty" type="number" min={0} max={999} inputMode="numeric" value={v.qty} onInput={set("qty")} /></div>
-          <div class="field"><label for="f-unit">Unit</label><input autocomplete="off" id="f-unit" value={v.unit} onInput={set("unit")} maxLength={12} placeholder="kg, packs" /></div>
-        </div>}
+        <div class="field"><label for="f-unit">Size (optional)</label>
+          <input autocomplete="off" spellcheck={false} id="f-unit" value={v.unit} onInput={set("unit")} onBlur={() => setV({ ...v, unit: tidySize(v.unit) })} maxLength={12} placeholder="e.g. 500 g" aria-describedby="f-unit-hint" />
+          <small id="f-unit-hint" class="hint">Amount in each: 500 g, 250 ml, 10 sachets.</small></div>
+        {!listMode && <div class="field"><label for="f-qty">How many at home?</label><input autocomplete="off" id="f-qty" type="number" min={0} max={999} inputMode="numeric" value={v.qty} onInput={set("qty")} /></div>}
         <div class="field"><label for="f-price">Price (₱, optional)</label>
           <input autocomplete="off" id="f-price" value={v.price} onInput={set("price")} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} aria-invalid={badPrice} aria-describedby={badPrice ? "f-price-err" : undefined} />
           {badPrice && <small id="f-price-err" class="hint" role="alert">That doesn't look like a price. Use numbers like 45 or 45.50.</small>}</div>

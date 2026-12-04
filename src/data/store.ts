@@ -8,7 +8,7 @@ import {
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { appCheckKey, firebaseConfig, useEmulator } from "../config";
 import { reachable } from "./net";
-import { CATS, LIMITS, cleanName, editedIcon, keptIcon, nextQty, normalizeSize, pickIcon, type Cat, type Item, type Product } from "./types";
+import { CATS, LIMITS, cleanName, editedIcon, keptIcon, nextQty, normalizeSize, tidySize, pickIcon, type Cat, type Item, type Product } from "./types";
 
 let db: Firestore;
 let auth: Auth;
@@ -63,7 +63,7 @@ function toItem(id: string, d: Record<string, unknown>): Item | null {
   return {
     id, name: d.name, cat, qty: d.qty,
     icon: keptIcon(d.icon, d.name, cat), // older items pick up newer icon rules
-    unit: typeof d.unit === "string" ? d.unit : "",
+    unit: typeof d.unit === "string" ? tidySize(d.unit) : "",
     onList: d.onList === true, inBasket: d.inBasket === true,
     barcode: typeof d.barcode === "string" ? d.barcode : undefined,
     want: typeof d.want === "number" && d.want > 0 ? d.want : undefined,
@@ -98,7 +98,7 @@ const priceFields = (price?: number, at?: number) => (price ? { price: Math.min(
 function newDoc(t: NewThing, qty: number, onList: boolean, inBasket = false) {
   const data: Record<string, unknown> = {
     name: cleanName(t.name), icon: (t.icon || pickIcon(t.name, t.cat)).slice(0, LIMITS.icon), cat: t.cat,
-    qty, unit: (t.unit || "").slice(0, LIMITS.unit), onList, inBasket, ...stamp(),
+    qty, unit: tidySize(t.unit || "").slice(0, LIMITS.unit), onList, inBasket, ...stamp(),
   };
   if (t.barcode) data.barcode = t.barcode;
   if (t.want) data.want = Math.min(LIMITS.qty, Math.round(t.want));
@@ -112,14 +112,14 @@ export function addToHome(home: string, items: Item[], t: NewThing, fail: Fail, 
   const n = Math.max(1, Math.min(LIMITS.qty, Math.round(qty)));
   const same = findSame(items, t.name, t.barcode);
   const ref = same ? itemRef(home, same.id) : doc(itemsCol(home));
-  (same ? updateDoc(ref, { qty: increment(n), onList: false, inBasket: false, ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, n, false))).catch(fail);
+  (same ? updateDoc(ref, { qty: increment(n), onList: false, inBasket: false, ...(!same.unit && t.unit ? { unit: tidySize(t.unit).slice(0, LIMITS.unit) } : {}), ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, n, false))).catch(fail);
   return ref.id;
 }
 
 export function addToList(home: string, items: Item[], t: NewThing, fail: Fail, inBasket = false): string {
   const same = findSame(items, t.name, t.barcode);
   const ref = same ? itemRef(home, same.id) : doc(itemsCol(home));
-  (same ? updateDoc(ref, { onList: true, ...(inBasket && { inBasket }), ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, 0, true, inBasket))).catch(fail);
+  (same ? updateDoc(ref, { onList: true, ...(inBasket && { inBasket }), ...(!same.unit && t.unit ? { unit: tidySize(t.unit).slice(0, LIMITS.unit) } : {}), ...priceFields(t.price), ...stamp() }) : setDoc(ref, newDoc(t, 0, true, inBasket))).catch(fail);
   return ref.id;
 }
 
@@ -158,7 +158,7 @@ export function editItem(home: string, item: Item, ch: { name: string; cat: Cat;
     ...(want || item.want ? { want } : {}),
     // null = no price: clear it; a changed price is stamped now; an unchanged one keeps its date
     ...(ch.price === null ? (item.price ? { price: deleteField(), priceAt: deleteField() } : {}) : ch.price !== item.price ? priceFields(ch.price) : {}),
-    name: cleanName(ch.name) || item.name, cat: ch.cat, qty, unit: ch.unit.slice(0, LIMITS.unit),
+    name: cleanName(ch.name) || item.name, cat: ch.cat, qty, unit: tidySize(ch.unit).slice(0, LIMITS.unit),
     onList: qty === 0 ? true : item.onList, // nothing left at home: it goes on the list
     icon: editedIcon(item, ch), ...stamp(),
   }).catch(fail);
@@ -176,11 +176,12 @@ export function setPrice(home: string, item: Item, price: number | null, fail: F
 }
 
 /** List editor: what to buy, the price, and the name or kind. Blank buy = back to automatic. */
-export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; price: number | null; icon?: string; iconChosen?: boolean }, fail: Fail): void {
+export function editListItem(home: string, item: Item, ch: { name: string; cat: Cat; buy: number; unit?: string; price: number | null; icon?: string; iconChosen?: boolean }, fail: Fail): void {
   const buy = Math.max(0, Math.min(LIMITS.qty, Math.round(ch.buy || 0)));
   updateDoc(itemRef(home, item.id), {
     ...(buy ? { buy } : item.buy ? { buy: deleteField() } : {}),
     ...(ch.price === null ? (item.price ? { price: deleteField(), priceAt: deleteField() } : {}) : ch.price !== item.price ? priceFields(ch.price) : {}),
+    ...(ch.unit !== undefined ? { unit: tidySize(ch.unit).slice(0, LIMITS.unit) } : {}),
     name: cleanName(ch.name) || item.name, cat: ch.cat, icon: editedIcon(item, ch), ...stamp(),
   }).catch(fail);
 }

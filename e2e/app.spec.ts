@@ -108,6 +108,16 @@ test("scan: a product only in the catalog is found without asking Open Facts", a
   await expect(page.getByText("Piattos Cheese +1 At Home")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("From the Meron Pa? catalog")).toBeVisible();
   expect(off).toBe(0);
+  // the scanned size lands in the edit sheet's Size field, and typing "250ml" is kept as "250 ml"
+  await nav(page, "At Home").click();
+  await expect(card(page, "Piattos Cheese").locator(".size")).toHaveText("45 g");
+  await card(page, "Piattos Cheese").locator(".item-name").click();
+  const size = page.getByLabel("Size (optional)");
+  await expect(size).toHaveValue("45 g");
+  await size.fill("250ml"); await size.blur();
+  await expect(size).toHaveValue("250 ml");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(card(page, "Piattos Cheese").locator(".size")).toHaveText("250 ml");
 });
 
 test("basket mode: scanning ticks list items, unknown ones are added ticked, Undo unticks", async ({ page }) => {

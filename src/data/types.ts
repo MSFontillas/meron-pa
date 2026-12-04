@@ -126,8 +126,25 @@ export function normalizeSize(raw: string): string {
     found.push({ rank, text: `${m[1] ? m[1] + " x " : ""}${m[2].replace(",", ".")} ${unit}` });
   }
   found.sort((a, b) => a.rank - b.rank);
-  return (found[0]?.text ?? raw.trim()).slice(0, LIMITS.size);
+  return tidySize(found[0]?.text ?? raw.trim()).slice(0, LIMITS.size);
 }
+
+/** "500g" -> "500 g", "6x250ml" -> "6 x 250 ml", "10sachets" -> "10 sachets": always a space between the number and what it counts or measures. */
+export function tidySize(raw: string): string {
+  return raw.replace(/(\d)\s*[x×]\s*(?=\d)/gi, "$1 x ").replace(/(\d)(?=[a-zA-Zµ])/g, "$1 ").replace(/\s+/g, " ").trim();
+}
+
+/** Fits a size into the 12 characters an item's size may hold: drops a leading "6 x " multipack, then cuts at a word. */
+export function fitSize(raw: string): string {
+  let s = tidySize(raw);
+  if (s.length > LIMITS.unit) s = s.replace(/^\d+ x /, "");
+  if (s.length > LIMITS.unit) s = s.slice(0, LIMITS.unit + 1).replace(/\s+\S*$/, "");
+  return s.slice(0, LIMITS.unit).trim();
+}
+
+/** The size to show and edit: what was typed for the item, else what the scanned product says. */
+export const sizeOf = (it: Pick<Item, "unit" | "barcode">, sizes: Record<string, string>): string =>
+  tidySize(it.unit) || (it.barcode ? fitSize(sizes[it.barcode] ?? "") : "");
 
 /** "45", "45.5", "₱1,240.50" -> centavos. null when it is not a price. */
 export function parsePeso(text: string): number | null {

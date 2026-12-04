@@ -180,3 +180,29 @@ describe("nextQty (fast taps)", () => {
     expect(nextQty(nextQty(1, 1).qty, -1)).toEqual({ ranOut: false, qty: 1 });
   });
 });
+
+import { fitSize, sizeOf, tidySize } from "./types";
+describe("sizes: number, space, measure", () => {
+  it("always puts a space between the number and the unit", () => {
+    expect(tidySize("500g")).toBe("500 g");
+    expect(tidySize("1.5L")).toBe("1.5 L");
+    expect(tidySize("10sachets")).toBe("10 sachets");
+    expect(tidySize("6x250ml")).toBe("6 x 250 ml");
+    expect(tidySize("6×250 ml")).toBe("6 x 250 ml");
+    expect(tidySize("  500   g ")).toBe("500 g");
+    expect(tidySize("packs")).toBe("packs");
+    expect(tidySize("")).toBe("");
+  });
+  it("normalizeSize output is spaced", () => { expect(normalizeSize("Net wt 500g")).toBe("500 g"); });
+  it("fitSize keeps 12 characters, dropping a multipack prefix first", () => {
+    expect(fitSize("12 x 250 ml")).toBe("12 x 250 ml");
+    expect(fitSize("100 x 1.25 L")).toBe("100 x 1.25 L");
+    expect(fitSize("100 x 1000 ml")).toBe("1000 ml");
+    expect(fitSize("")).toBe("");
+  });
+  it("sizeOf prefers what was typed, else the scanned size", () => {
+    expect(sizeOf({ unit: "10sachets", barcode: "1" }, { "1": "45 g" })).toBe("10 sachets");
+    expect(sizeOf({ unit: "", barcode: "1" }, { "1": "45 g" })).toBe("45 g");
+    expect(sizeOf({ unit: "", barcode: undefined }, {})).toBe("");
+  });
+});

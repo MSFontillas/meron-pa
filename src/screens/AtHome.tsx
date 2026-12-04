@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { CATS, catClass, type Item } from "../data/types";
+import { CATS, catClass, sizeOf, type Item } from "../data/types";
 import { editTipSeen, seeEditTip } from "../data/prefs";
 import { Swipe } from "./Swipe";
 import { Emoji, UiIcon } from "../icons/Icon";
@@ -48,7 +48,7 @@ export function AtHome({ items, sizes, onInc, onDec, onOut, onDelete, onEdit, on
               <span class={`pic ${catClass(i.cat)}`} aria-hidden="true"><Emoji e={i.icon} /></span>
               <div class="item-main">
                 <button class="item-name" onClick={() => { hide(); onEdit(i); }}>{i.name}</button>
-                <small class="size">{[i.unit, i.barcode && sizes[i.barcode]].filter(Boolean).join(" · ")}</small>
+                <small class="size">{sizeOf(i, sizes)}</small>
               </div>
               <div class="stepper">
                 <button onClick={() => onDec(i)} aria-label={`One less ${i.name}`}>−</button>

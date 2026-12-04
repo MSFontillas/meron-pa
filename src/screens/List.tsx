@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, toBuy as buyCount, type Item } from "../data/types";
+import { CATS, catClass, lineCost, parsePeso, peso, pesoInput, priceAge, sizeOf, toBuy as buyCount, type Item } from "../data/types";
 import { savedAsk } from "../data/prefs";
 import { Swipe } from "./Swipe";
 import { Emoji, UiIcon } from "../icons/Icon";
@@ -60,7 +60,7 @@ export function List({ items, sizes, onRemove, onEdit, onTick, onPutAway, onChec
       // a refused save must not leave the tapped number on screen as if it were saved
       onBuy?.(i, n, () => setTapped((t) => { const { [i.id]: _, ...rest } = t; return rest; }));
     };
-    const meta = [i.barcode && sizes[i.barcode], !onPrice && priceText(i)].filter(Boolean).join(" · ");
+    const meta = [sizeOf(i, sizes), !onPrice && priceText(i)].filter(Boolean).join(" · ");
     return (
       <Swipe key={i.id} onRight={() => onRemove(i)} rightLabel={<><UiIcon n="x" /> Remove</>} rightTone="neutral"><div class={i.inBasket ? "check-row got" : "check-row"}>
         <button class="tick" role="checkbox" aria-checked={i.inBasket} aria-label={i.name} data-item={i.name} onClick={() => tick(i)}><span class="box" aria-hidden="true">{i.inBasket ? "✓" : ""}</span></button>

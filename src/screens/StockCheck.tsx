@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { CATS, catClass, type Item } from "../data/types";
+import { CATS, catClass, sizeOf, type Item } from "../data/types";
 import { useDialog } from "./useDialog";
 import { Emoji, UiIcon } from "../icons/Icon";
 
@@ -52,7 +52,7 @@ export function StockCheck({ items, sizes, onAnswer, onClose, hint, closeLabel }
           <div class="sc-item">
             <span class={`sc-ic ${catClass(it.cat)}`} aria-hidden="true"><Emoji e={it.icon} /></span>
             <h2 tabIndex={-1} ref={head}>{it.name}</h2>
-            <p class="meta">{[it.barcode && sizes[it.barcode], `Last count: ${orig[it.id]}`, it.want ? `Usually keep ${it.want}` : ""].filter(Boolean).join(" · ")}</p>
+            <p class="meta">{[sizeOf(it, sizes), `Last count: ${orig[it.id]}`, it.want ? `Usually keep ${it.want}` : ""].filter(Boolean).join(" · ")}</p>
           </div>
           <div class="sc-count">
             <span id="sc-n">How many left?</span>

@@ -6,7 +6,7 @@ import { codeVariants, lookupBarcode } from "./data/lookup";
 import { lookupCatalog, prefetchCatalog } from "./data/catalog";
 import { within } from "./data/net";
 import { prefetchDecoder } from "./scan/prefetch";
-import { parsePeso, peso, pickIcon, type Item, type Product } from "./data/types";
+import { fitSize, parsePeso, peso, pickIcon, sizeOf, tidySize, type Item, type Product } from "./data/types";
 import { AtHome } from "./screens/AtHome";
 import { List } from "./screens/List";
 import { Scan, type ScanResult } from "./screens/Scan";
@@ -145,7 +145,7 @@ export function App() {
     const cat = r.product?.cat ?? "Other";
     const icon = r.product && name === r.product.name ? r.product.icon : pickIcon(name, cat); // the catalog picked it ahead of time
     if (r.source !== "home") store.saveProduct(home, r.code, { name, cat, icon, size: r.product?.size ?? "" }, fail);
-    const t = { name, cat, icon, barcode: r.code, price };
+    const t = { name, cat, icon, barcode: r.code, price, unit: fitSize(r.product?.size ?? "") };
     const prev = store.findSame(list, name, r.code);
     if (where === "basket") {
       const onList = list.filter((i) => i.onList), got = onList.filter((i) => i.inBasket).length;
@@ -177,7 +177,8 @@ export function App() {
       say(`${v.name.trim()} added ${v.qty > 0 ? "to At Home" : "to your list"}`);
     } else if (edit) {
       // a hand-picked icon on a scanned product is remembered for the household's next scan
-      if (v.iconChosen && edit.barcode) store.saveProduct(home, edit.barcode, { name: v.name.trim(), cat: v.cat, icon: v.icon, size: products?.[edit.barcode]?.size ?? "" }, fail);
+      const size = tidySize(v.unit);
+      if (edit.barcode && (v.iconChosen || size !== (products?.[edit.barcode]?.size ?? ""))) store.saveProduct(home, edit.barcode, { name: v.name.trim(), cat: v.cat, icon: v.iconChosen ? v.icon : products?.[edit.barcode]?.icon ?? edit.icon, size }, fail);
       editInList ? store.editListItem(home, edit, { ...v, price }, fail) : store.editItem(home, edit, { ...v, price }, fail); say("Saved");
     }
     setEdit(null);
@@ -226,7 +227,7 @@ export function App() {
         <button class="tab scan" aria-current={tab === "scan" ? "page" : undefined} onClick={() => setTab("scan")}><span class="ic"><UiIcon n="scan" /></span>Scan</button>
         <button class="tab" aria-current={tab === "list" ? "page" : undefined} onClick={() => setTab("list")}><span class="ic"><UiIcon n="list" /></span>List{toBuy > 0 && <><span class="dot" aria-hidden="true">{toBuy}</span><span class="vh">, {toBuy === 1 ? "1 item" : `${toBuy} items`} to buy</span></>}</button>
       </nav>
-      {edit && <EditSheet item={edit === "new" ? null : edit} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
+      {edit && <EditSheet item={edit === "new" ? null : { ...edit, unit: sizeOf(edit, sizes) }} listMode={editInList && edit !== "new"} onSave={saveEdit} onClose={() => setEdit(null)}
         onRemove={edit === "new" ? undefined : () => { if (editInList) { store.removeFromList(home, edit, fail); undoable(edit, `${edit.name} removed from your list`); } else { store.removeItem(home, edit, fail); undoable(edit, `${edit.name} deleted`); } setEdit(null); }} />}
       {adminOpen && <Lazy load={() => import("./screens/AdminSheet").then((m) => m.AdminSheet)} connected={!!token} waiting={waiting}
         onConnect={(t) => { setToken(t); setTok(t); }} onSend={send}
