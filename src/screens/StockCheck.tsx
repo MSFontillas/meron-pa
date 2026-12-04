@@ -24,6 +24,12 @@ export function StockCheck({ items, sizes, onAnswer, onClose, hint, closeLabel }
   const it = todo[idx];
   const [n, setN] = useState(it ? orig[it.id] : 0);
   const head = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLDivElement>(null), foot = useRef<HTMLDivElement>(null);
+  // Answers stay pinned at the bottom unless they would cover half the screen (200% text): then they scroll with the page, so the item name stays visible.
+  useEffect(() => {
+    const fit = () => { if (body.current && foot.current) foot.current.classList.toggle("loose", foot.current.offsetHeight > body.current.clientHeight * 0.5); };
+    fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit);
+  }, [idx]);
   const dlg = useDialog(() => onClose(false));
   useEffect(() => { if (it) setN(orig[it.id]); head.current?.focus(); }, [idx]); // screen readers hear the next item
 
@@ -41,7 +47,7 @@ export function StockCheck({ items, sizes, onAnswer, onClose, hint, closeLabel }
       {!todo.length ? (
         <div class="tut-end"><h2>Nothing to check yet</h2><p>Scan or add the things you usually buy, then check them here before shopping.</p></div>
       ) : it ? (
-        <div class="sc">
+        <div class="sc" ref={body}>
           <p class="count" aria-live="polite">{idx + 1} of {todo.length}</p>
           <div class="sc-item">
             <span class={`sc-ic ${catClass(it.cat)}`} aria-hidden="true"><Emoji e={it.icon} /></span>
@@ -49,19 +55,23 @@ export function StockCheck({ items, sizes, onAnswer, onClose, hint, closeLabel }
             <p class="meta">{[it.barcode && sizes[it.barcode], `Last count: ${orig[it.id]}`, it.want ? `Usually keep ${it.want}` : ""].filter(Boolean).join(" · ")}</p>
           </div>
           <div class="sc-count">
-            <span id="sc-n">How many left? (optional)</span>
+            <span id="sc-n">How many left?</span>
             <div class="stepper" role="group" aria-labelledby="sc-n">
               <button onClick={() => setN(Math.max(0, n - 1))} aria-label="One less">−</button>
               <output aria-live="polite">{n}</output>
               <button onClick={() => setN(Math.min(999, n + 1))} aria-label="One more">+</button>
             </div>
           </div>
+          <p class="sc-note">Optional. Saved with Kaunti na and Meron pa; Ubos na saves 0.</p>
+          <div class="sc-foot" ref={foot}>
           <div class="sc-btns">
             <button class="sc-out" onClick={() => answer({ qty: 0, onList: true })}><span lang="fil">Ubos na</span> <small>None left · add to list</small></button>
             <button class="sc-low" onClick={() => answer({ qty: n, onList: true })}><span lang="fil">Kaunti na</span> <small>Running low · add to list</small></button>
-            <button class="sc-ok" onClick={() => answer({ qty: n, onList: below })}><span lang="fil">Meron pa</span> <small>{below ? `Below your usual ${it.want} · add to list` : "Enough for now"}</small></button>
+            <button class="sc-ok" onClick={() => answer({ qty: n, onList: below })}><span lang="fil">Meron pa</span> <small>{below ? `Below your usual ${it.want}, so it goes on your list` : "Enough for now"}</small></button>
           </div>
-          {idx > 0 && <button class="link" onClick={() => setIdx(idx - 1)}>Back</button>}
+          {idx > 0 && <button class="ghost sc-back" onClick={() => setIdx(idx - 1)}>Back</button>}
+          </div>
+          <p class="vh" role="status">{idx > 0 && todo[idx - 1] && answers[todo[idx - 1].id] ? `Saved ${todo[idx - 1].name}` : ""}</p>
         </div>
       ) : (
         <div class="tut-end">

@@ -382,7 +382,7 @@ test("screen reader tree: names, roles and states", async ({ page }) => {
       - paragraph: 1 of 1
       - heading "Toyo" [level=2]
       - paragraph: "Last count: 1"
-      - group "How many left? (optional)":
+      - group "How many left?":
         - button "One less"
         - status
         - button "One more"

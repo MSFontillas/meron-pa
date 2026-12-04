@@ -1,10 +1,10 @@
 /* avoid-ai-design-ignore-file: SD2 -- the dark palette is the chosen "Kuromi-inspired" look from the brief */
 :root {
   --bg: #EAF5FF; --surface: #FFFFFF; --ink: #1E2A44; --muted: #4F5F7D; --line: #CFE3F5;
-  --raised: #FFFFFF; --ok: var(--leaf); --on-ok: var(--on-leaf);
+  --raised: #FFFFFF; --ok: #0B7A72; --on-ok: #FFFFFF;
   --leaf: #1F6FBF; --on-leaf: #FFFFFF; --leaf-soft: #D9ECFF;
   --t-food: #FFE9C9; --t-laundry: #D6EBFF; --t-bathroom: #D3F3EA; --t-cleaning: #E6DDFB; --t-baby: #FFD9E8; --t-other: #E9EFF7;
-  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #6F86AA; --butter: #E9B52A; --butter-soft: #FFF1C9; --on-butter: #3A2A00; --focus: #1E2A44; --cam: #16233A; --cam-ink: #F2F6FF;
+  --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #6F86AA; --butter: #E9B52A; --butter-soft: #F5C033; --on-butter: #2A1E00; --focus: #1E2A44; --cam: #16233A; --cam-ink: #F2F6FF;
   --shadow: 0 10px 30px rgba(30, 42, 68, .14);
   --f-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -12,12 +12,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #120D24; --surface: #1E1636; --raised: #2A2048; --ok: #45C8C0; --on-ok: #04211F; --ink: #ECE6F8; --muted: #CFC4EA; --line: #3A2E5E;
-  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF9A70; --on-tomato: #2A0E08; --butter-soft: #FFD470; --on-butter: #2A1E00; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
+  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF8A5B; --on-tomato: #2A0E08; --butter-soft: #FFD470; --on-butter: #2A1E00; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
   --t-food: #4D3A14; --t-laundry: #25336B; --t-bathroom: #1C4A52; --t-cleaning: #42306F; --t-baby: #5E2A4C; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #120D24; --surface: #1E1636; --raised: #2A2048; --ok: #45C8C0; --on-ok: #04211F; --ink: #ECE6F8; --muted: #CFC4EA; --line: #3A2E5E;
-  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF9A70; --on-tomato: #2A0E08; --butter-soft: #FFD470; --on-butter: #2A1E00; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
+  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF8A5B; --on-tomato: #2A0E08; --butter-soft: #FFD470; --on-butter: #2A1E00; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
   --t-food: #4D3A14; --t-laundry: #25336B; --t-bathroom: #1C4A52; --t-cleaning: #42306F; --t-baby: #5E2A4C; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark }
 * { box-sizing: border-box }
@@ -139,6 +139,10 @@ p { margin: 0 }
 .sc-ic { font-size: 56px; line-height: 1.1 }
 .sc-item h2 { font-family: var(--f-display); font-size: 1.75rem; margin: 0 }
 .sc-count { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; color: var(--muted) }
+.sc-note { margin: -6px 0 0; font-size: 0.875rem; color: var(--muted) }
+.sc-foot { position: sticky; bottom: 0; display: grid; gap: 8px; margin: 0 -18px -18px; padding: 10px 18px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--bg) } /* the three answers stay in thumb reach, even at 200% text */
+.sc-foot.loose { position: static }
+.sc-back { justify-self: center; padding: 6px 22px }
 .sc-btns { display: grid; gap: 10px }
 .sc-btns button { min-height: 64px; border-radius: 18px; font-weight: 700; font-size: 1.375rem; display: grid; gap: 2px; border: 2px solid transparent }
 .sc-btns small { font-weight: 400; font-size: 0.9375rem }
