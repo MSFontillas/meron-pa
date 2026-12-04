@@ -40,7 +40,7 @@ export function EditSheet({ item, listMode, onSave, onRemove, onClose }: {
           <small id="f-buy-hint" class="hint">Leave empty to let the app work it out from your usual amount.</small></div>}
         {!listMode && <div class="field-row">
           <div class="field"><label for="f-qty">How many at home?</label><input autocomplete="off" id="f-qty" type="number" min={0} max={999} inputMode="numeric" value={v.qty} onInput={set("qty")} /></div>
-          <div class="field"><label for="f-unit">Unit</label><input autocomplete="off" id="f-unit" value={v.unit} onInput={set("unit")} maxLength={12} placeholder="packs, kg, sachets" /></div>
+          <div class="field"><label for="f-unit">Unit</label><input autocomplete="off" id="f-unit" value={v.unit} onInput={set("unit")} maxLength={12} placeholder="kg, packs" /></div>
         </div>}
         <div class="field"><label for="f-price">Price (₱, optional)</label>
           <input autocomplete="off" id="f-price" value={v.price} onInput={set("price")} inputMode="decimal" placeholder="e.g. 45.50" maxLength={10} aria-invalid={badPrice} aria-describedby={badPrice ? "f-price-err" : undefined} />
