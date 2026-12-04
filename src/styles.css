@@ -1,6 +1,7 @@
 /* avoid-ai-design-ignore-file: SD2 -- the dark palette is the chosen "Kuromi-inspired" look from the brief */
 :root {
   --bg: #EAF5FF; --surface: #FFFFFF; --ink: #1E2A44; --muted: #4F5F7D; --line: #CFE3F5;
+  --raised: #FFFFFF; --ok: var(--leaf); --on-ok: var(--on-leaf);
   --leaf: #1F6FBF; --on-leaf: #FFFFFF; --leaf-soft: #D9ECFF;
   --t-food: #FFE9C9; --t-laundry: #D6EBFF; --t-bathroom: #D3F3EA; --t-cleaning: #E6DDFB; --t-baby: #FFD9E8; --t-other: #E9EFF7;
   --tomato: #C8432A; --on-tomato: #FFFFFF; --field-line: #6F86AA; --butter: #E9B52A; --butter-soft: #FFF1C9; --on-butter: #3A2A00; --focus: #1E2A44; --cam: #16233A; --cam-ink: #F2F6FF;
@@ -10,14 +11,14 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #130A1F; --surface: #1F1330; --ink: #EBE1F7; --muted: #D3C1E6; --line: #3A2656;
-  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF9466; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
-  --t-food: #4D3A14; --t-laundry: #23305F; --t-bathroom: #1C4A4A; --t-cleaning: #3E2D6B; --t-baby: #5E2446; --t-other: #3A2C4D;
+  --bg: #120D24; --surface: #1E1636; --raised: #2A2048; --ok: #45C8C0; --on-ok: #04211F; --ink: #ECE6F8; --muted: #CFC4EA; --line: #3A2E5E;
+  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF9A70; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
+  --t-food: #4D3A14; --t-laundry: #25336B; --t-bathroom: #1C4A52; --t-cleaning: #42306F; --t-baby: #5E2A4C; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #130A1F; --surface: #1F1330; --ink: #EBE1F7; --muted: #D3C1E6; --line: #3A2656;
-  --leaf: #FF6FAE; --on-leaf: #1A0A14; --leaf-soft: #3A1F45; --tomato: #FF9466; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #8B6FB0; --focus: #FFB3D9; --cam: #0D0715;
-  --t-food: #4D3A14; --t-laundry: #23305F; --t-bathroom: #1C4A4A; --t-cleaning: #3E2D6B; --t-baby: #5E2446; --t-other: #3A2C4D;
+  --bg: #120D24; --surface: #1E1636; --raised: #2A2048; --ok: #45C8C0; --on-ok: #04211F; --ink: #ECE6F8; --muted: #CFC4EA; --line: #3A2E5E;
+  --leaf: #F27BB8; --on-leaf: #1A0A18; --leaf-soft: #35244F; --tomato: #FF9A70; --on-tomato: #2A0E08; --butter-soft: #4A3A10; --on-butter: #FFF1C9; --field-line: #9486C4; --focus: #FFB8DC; --cam: #0D0715;
+  --t-food: #4D3A14; --t-laundry: #25336B; --t-bathroom: #1C4A52; --t-cleaning: #42306F; --t-baby: #5E2A4C; --t-other: #3A2C4D;
   --shadow: 0 10px 30px rgba(0,0,0,.5); color-scheme: dark }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
@@ -89,7 +90,7 @@ p { margin: 0 }
 .dot { position: absolute; top: 0; right: calc(50% - 30px); min-width: 22px; height: 22px; border-radius: 11px; background: var(--tomato); color: var(--on-tomato); font-size: 0.8125rem; display: grid; place-items: center; padding: 0 6px }
 
 .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 5 }
-.sheet { background: var(--surface); width: 100%; max-width: 560px; border-radius: 28px 28px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; max-height: 92vh; overflow-y: auto }
+.sheet { background: var(--raised); width: 100%; max-width: 560px; border-radius: 28px 28px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; max-height: 92vh; overflow-y: auto }
 .sheet h2 { font-size: 1.5rem }
 .field { display: grid; gap: 4px }
 .field label { font-weight: 700; font-size: 1rem }
@@ -143,7 +144,7 @@ p { margin: 0 }
 .sc-btns small { font-weight: 400; font-size: 0.9375rem }
 .sc-out { background: var(--tomato); color: var(--on-tomato) }
 .sc-low { background: var(--butter-soft); color: var(--on-butter); border-color: var(--butter) !important }
-.sc-ok { background: var(--leaf); color: var(--on-leaf) }
+.sc-ok { background: var(--ok); color: var(--on-ok) }
 .home-check { display: block; width: 100%; margin-bottom: 4px; padding: 16px 20px; min-height: 56px }
 .check-row { display: flex; gap: 12px; align-items: center; background: var(--surface); padding: 10px 12px }
 .check-row .check { flex: 1; min-width: 0 }

@@ -6,7 +6,7 @@ const dark = () => document.documentElement.dataset.theme === "dark"
 
 function paint() {
   // Status bar and bottom bar follow the page colour instead of the old green.
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark() ? "#130A1F" : "#EAF5FF"));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark() ? "#120D24" : "#EAF5FF"));
 }
 
 export function initTheme() {
