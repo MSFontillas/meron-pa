@@ -74,4 +74,44 @@ describe("firestore rules", () => {
     await assertFails(setDoc(doc(db, "homes", HOME, "products", "notacode"), { name: "x", icon: "📦", cat: "Other", size: "" }));
     await assertFails(setDoc(doc(db, "homes", HOME, "products", "4809012090124"), { name: "x", icon: "📦", cat: "Other", size: "", spam: 1 }));
   });
+
+  // Pen-test style: what a hostile signed-in phone could try.
+  it("refuses forged timestamps, wrong types and extra fields", async () => {
+    const db = env.authenticatedContext("attacker").firestore();
+    const ref = doc(db, "homes", HOME, "items", "evil");
+    await assertFails(setDoc(ref, item({ updatedAt: new Date(2030, 0, 1) })));
+    await assertFails(setDoc(ref, item({ qty: 1.5 })));
+    await assertFails(setDoc(ref, item({ qty: -1 })));
+    await assertFails(setDoc(ref, item({ qty: 1000 })));
+    await assertFails(setDoc(ref, item({ qty: "1" })));
+    await assertFails(setDoc(ref, item({ onList: "yes" })));
+    await assertFails(setDoc(ref, item({ isAdmin: true })));
+    await assertFails(setDoc(ref, item({ name: "x".repeat(41) })));
+    await assertFails(setDoc(ref, item({ name: "" })));
+    await assertFails(setDoc(ref, item({ unit: "x".repeat(13) })));
+    await assertFails(setDoc(ref, item({ icon: "x".repeat(9) })));
+    await assertFails(setDoc(ref, item({ barcode: "<script>" })));
+    await assertFails(setDoc(ref, item({ price: 10_000_000 })));
+    const { updatedAt: _, ...noStamp } = item();
+    await assertFails(setDoc(ref, noStamp));
+  });
+  it("refuses an update that slips in bad fields", async () => {
+    const db = env.authenticatedContext("attacker").firestore();
+    const ref = doc(db, "homes", HOME, "items", "ok");
+    await assertSucceeds(setDoc(ref, item()));
+    await assertFails(updateDoc(ref, { qty: 5000, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { extra: "x", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { qty: 2 })); // no fresh stamp
+  });
+  it("never allows writes outside items/products or deleting product memory", async () => {
+    const db = env.authenticatedContext("attacker").firestore();
+    await assertFails(setDoc(doc(db, "homes", HOME), { owner: "attacker" }));
+    await assertFails(setDoc(doc(db, "homes", HOME, "secrets", "x"), { a: 1 }));
+    await assertFails(setDoc(doc(db, "users", "attacker"), { admin: true }));
+    await assertFails(getDocs(collectionGroup(db, "products")));
+    await assertFails(setDoc(doc(db, "homes", HOME, "products", "notacode"), { name: "X", icon: "", cat: "Other", size: "" }));
+    await assertSucceeds(setDoc(doc(db, "homes", HOME, "products", "4801234012342"), { name: "X", icon: "", cat: "Other", size: "" }));
+    await assertFails(deleteDoc(doc(db, "homes", HOME, "products", "4801234012342")));
+    await assertFails(setDoc(doc(db, "homes", HOME, "products", "4801234012342"), { name: "X", icon: "", cat: "Other", size: "", owner: "me" }));
+  });
 });

@@ -869,3 +869,17 @@ test("two fast − taps at 2 leave the item on the list, not lost", async ({ pag
   await nav(page, "List").click();
   await expect(page.locator('.tick[data-item="Eggs"]')).toHaveCount(1); // and on the List
 });
+
+test("hostile text is shown as text, never run (item names, hash links)", async ({ page }) => {
+  let ran = false;
+  await page.exposeFunction("__pwned", () => { ran = true; });
+  page.on("dialog", (d) => { ran = true; d.dismiss(); });
+  await open(page);
+  const evil = `<img src=x onerror=__pwned()>`;
+  await addByHand(page, evil, 1);
+  await expect(card(page, evil)).toBeVisible();
+  await page.goto(`/#join=<svg/onload=__pwned()>`);
+  await page.goto(`/#admin"><img src=x onerror=__pwned()>`);
+  await page.waitForTimeout(500);
+  expect(ran).toBe(false);
+});
