@@ -90,6 +90,11 @@ for (const scheme of ["light", "dark"] as const) {
       await nav(page, "Scan").click();
       await page.waitForTimeout(1200);
       await scan(page, at("scan idle"));
+      await page.getByRole("button", { name: "Type the number" }).click();
+      await page.getByLabel("Number under the bars").fill("123");
+      await page.getByRole("button", { name: "Find it" }).click();
+      await scan(page, at("scan typed number"));
+      await page.getByRole("button", { name: "Cancel" }).click();
       await page.evaluate(() => (window as any).__setBarcode("4809012090124"));
       await page.getByRole("heading", { name: "New product" }).waitFor({ timeout: 20000 });
       await scan(page, at("scan new product"));

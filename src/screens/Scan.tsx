@@ -4,8 +4,9 @@ import { findSame } from "../data/store";
 import { ASK_LABEL, savedAsk, saveAsk, savedScanMode, saveScanMode, type Where } from "../data/prefs";
 import { isBarcode } from "../data/lookup";
 import { joinIdFromLink } from "../data/home";
-import { checkRow, type CatalogRow } from "../data/catalogRows";
+import { checkRow, validGtin, type CatalogRow } from "../data/catalogRows";
 import { Emoji, UiIcon } from "../icons/Icon";
+import type { Scanner } from "../scan/scanner";
 import { IconPicker } from "./IconPicker";
 
 export interface ScanResult { code: string; product: Product | null; source: "home" | "catalog" | "db" | null }
@@ -26,7 +27,7 @@ type Pending = { r: ScanResult; kind: "name" } | { r: ScanResult; kind: "have"; 
 
 export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin }: Props) {
   const video = useRef<HTMLVideoElement>(null);
-  const stopRef = useRef<(() => void) | null>(null);
+  const scanner = useRef<Scanner | null>(null);
   const [cam, setCam] = useState<"starting" | "on" | "error">("starting");
   const [err, setErr] = useState("");
   const [mode, setModeState] = useState<Where>(savedScanMode);
@@ -46,13 +47,29 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   const [aErr, setAErr] = useState("");
   const [last, setLast] = useState<ScanResult | null>(null); // the last scanned product, so the admin can fix its catalog entry
 
+  const [light, setLight] = useState(false);
+  const [slow, setSlow] = useState(false); // nothing read for a while: show how to hold the pack
+  const [reads, setReads] = useState(0);
+  const [typing, setTyping] = useState(false);
+  const [num, setNum] = useState("");
+  const [numErr, setNumErr] = useState(false);
+  const [photo, setPhoto] = useState<"" | "reading" | "bad">("");
+  const photoInput = useRef<HTMLInputElement>(null);
+
   // The scanner callback outlives renders: read the latest values through refs.
   const live = useRef({ mode, items, pending, busy, ask, onAdd, resolve, onJoin });
   live.current = { mode, items, pending, busy, ask, onAdd, resolve, onJoin };
 
   const alive = useRef(true);
-  const stop = () => { stopRef.current?.(); stopRef.current = null; };
+  const stop = () => { scanner.current?.stop(); scanner.current = null; };
   useEffect(() => { void start(); return () => { alive.current = false; stop(); }; }, []); // camera opens on its own
+
+  useEffect(() => {
+    setSlow(false);
+    if (cam !== "on" || pending || typing) return;
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [cam, pending, typing, reads]);
 
   useEffect(() => { const f = () => setAskState(savedAsk()); addEventListener("askchange", f); return () => removeEventListener("askchange", f); }, []);
 
@@ -70,12 +87,13 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
 
   async function onCode(code: string) {
     if (live.current.busy || live.current.pending) return; // one thing at a time
+    setReads((x) => x + 1); setPhoto("");
     if (!isBarcode(code)) { // a QR: only a share link means anything here
       const id = joinIdFromLink(code);
       if (id) { navigator.vibrate?.(40); live.current.onJoin(id); }
       return;
     }
-    setBusy(true);
+    setTyping(false); setBusy(true);
     const r = await live.current.resolve(code);
     setBusy(false);
     if (!alive.current) return;
@@ -89,18 +107,42 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
   }
 
   async function start() {
-    setCam("starting");
+    stop(); setLight(false); setCam("starting");
     try {
       const { startScanner } = await import("../scan/scanner");
       const s = await startScanner(video.current!, (c) => void onCode(c));
-      if (!alive.current) return s(); // user left the Scan tab while the camera was starting
-      stopRef.current = s; setCam("on");
+      if (!alive.current) return s.stop(); // user left the Scan tab while the camera was starting
+      scanner.current = s; setCam("on");
     } catch (e) {
       setErr(e === "denied" ? "Camera access was blocked. Allow the camera for this app in your phone's settings, then try again."
         : "No camera found. You can still add things by hand.");
       setCam("error");
     }
   }
+
+  const toggleLight = async () => {
+    try { await scanner.current?.torch?.(!light); setLight(!light); } catch { /* the phone refused; leave it as it was */ }
+  };
+
+  /** A photo from the phone's own camera app. Opening it takes the camera away from this page, so start ours again after. */
+  async function onPhoto(file?: File) {
+    if (photoInput.current) photoInput.current.value = ""; // the same photo can be picked twice
+    if (!file) { void start(); return; }
+    setPhoto("reading");
+    let code: string | null = null;
+    try { code = await (await import("../scan/scanner")).readPhoto(file); } catch { /* not a picture we can open */ }
+    if (!alive.current) return;
+    setPhoto(code ? "" : "bad");
+    void start();
+    if (code) void onCode(code);
+  }
+
+  const submitNum = (e: Event) => {
+    e.preventDefault();
+    const code = num.replace(/[\s-]/g, "");
+    if (!validGtin(code)) { setNumErr(true); return; }
+    setTyping(false); setNum(""); void onCode(code);
+  };
 
   /** Adds with the typed price (empty = no price). Keeps the card open on a price it can't read. */
   const commit = (r: ScanResult, n: string, withPrice: boolean) => {
@@ -136,13 +178,36 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
 
   return (
     <>
-      <div class={pending ? "cam small" : "cam"}>
+      <div class={pending || typing ? "cam small" : "cam"}>
         <video ref={video} hidden={cam !== "on"} />
         {cam === "on" && <div class="frame" aria-hidden="true" />}
         {cam !== "on" && <p class="cam-msg">{cam === "error" ? err : "Opening the camera…"}</p>}
-        {busy && <p class="cam-busy" role="status">Looking it up…</p>}
+        {busy ? <p class="cam-busy" role="status">Looking it up…</p>
+          : slow && <p class="cam-busy" role="status">Hold it a hand's length away</p>}
+        {cam === "on" && scanner.current?.torch && <button class="cam-light" aria-pressed={light} aria-label="Light" onClick={toggleLight}><UiIcon n="light" /></button>}
       </div>
       {cam === "error" && <button class="big" onClick={start}>Try again</button>}
+      {!pending && (typing ? (
+        <form class="result" onSubmit={submitNum}>
+          <div class="field">
+            <label for="bc-num">Number under the bars</label>
+            <input autocomplete="off" id="bc-num" class="new-name" value={num} inputMode="numeric" placeholder="e.g. 4800016644801" maxLength={20} autoFocus
+              aria-invalid={numErr} aria-describedby={numErr ? "bc-num-err" : undefined} onInput={(e) => { setNum((e.target as HTMLInputElement).value); setNumErr(false); }} />
+            {numErr && <small id="bc-num-err" class="hint" role="alert">That number doesn't check out. Type all the digits, including the small ones at the ends.</small>}
+          </div>
+          <div class="two"><button type="button" class="big outline" onClick={() => { setTyping(false); setNumErr(false); }}>Cancel</button><button class="big" type="submit" disabled={!num.trim()}>Find it</button></div>
+        </form>
+      ) : (
+        <div class="cant">
+          <div class="two" role="group" aria-label="If it won't scan">
+            <button class="ghost" disabled={photo === "reading"} onClick={() => photoInput.current?.click()}>{photo === "reading" ? "Reading…" : "Take a photo"}</button>
+            <button class="ghost" onClick={() => { setPhoto(""); setTyping(true); }}>Type the number</button>
+          </div>
+          {photo === "bad" && <p class="hint" role="alert">Couldn't read that photo. Try one with the bars filling most of it, or type the number.</p>}
+          <input ref={photoInput} type="file" accept="image/*" capture="environment" hidden aria-label="Photo of the barcode"
+            onChange={(e) => void onPhoto((e.target as HTMLInputElement).files?.[0])} onCancel={() => void onPhoto()} />
+        </div>
+      ))}
 
       {pending?.kind === "name" && (
         <div class="result">
@@ -202,7 +267,7 @@ export function Scan({ items, resolve, onAdd, onManual, admin, onCatalog, onJoin
         <button class="link" onClick={() => { setName(last.product!.name); setASize(last.product!.size); setAKind(last.product!.cat); setAIcon(""); setAErr(""); setPending({ r: last, kind: "fix" }); }}>Fix in catalog: {last.product.name}</button>
       )}
 
-      <div class={pending ? "scan-foot flow" : "scan-foot"}>
+      <div class={pending || typing ? "scan-foot flow" : "scan-foot"}>
         <p class="mode-h" id="mode-h">Scanned items go to</p>
         <div class="mode" role="group" aria-labelledby="mode-h">
           <button aria-pressed={mode === "home"} onClick={() => setMode("home")}><UiIcon n="home" /> At Home</button>

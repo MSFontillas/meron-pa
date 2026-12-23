@@ -122,7 +122,11 @@ p { margin: 0 }
 .tut-end > span { font-size: 56px; color: var(--leaf) }
 .tut-end h2 { font-family: var(--f-display); font-size: 1.75rem; margin: 0 }
 .tut-end p { margin: 0; font-size: 1.125rem; color: var(--muted) }
-.cam-busy { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; background: rgba(0,0,0,.6); color: #fff; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.9375rem }
+.cam-busy { width: max-content; max-width: calc(100% - 20px); text-align: center; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; background: rgba(0,0,0,.6); color: #fff; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.9375rem }
+.cam-light { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: rgba(0,0,0,.6); color: #fff }
+.cam-light[aria-pressed="true"] { background: #fff; color: #16233A }
+.cant { display: grid; gap: 4px }
+.cant .ghost { padding: 9px 8px }
 .scan-foot { position: sticky; bottom: 0; margin-top: auto; display: grid; gap: 8px; padding-top: 10px; background: var(--bg) }
 .mode-h { margin: 0; font-size: 0.9375rem; color: var(--muted); font-weight: 700 }
 .mode { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 4px; gap: 4px }
@@ -208,7 +212,7 @@ p { margin: 0 }
 .hd-ic .dot { top: 0; right: -4px; min-width: 18px; height: 18px; font-size: 0.75rem; line-height: 18px; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 2px var(--bg) }
 @media (max-width: 430px) { .share-more { display: none } } /* "Share" alone fits next to a long title on small phones */
 .chip-add { border: 0; background: none; color: var(--leaf); padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px }
-.scan-view .cam:not(.small) { flex: 1 1 auto; aspect-ratio: auto; min-height: min(46vh, 75vw); max-height: 62vh }
+.scan-view .cam:not(.small) { flex: 1 1 auto; aspect-ratio: auto; min-height: min(28vh, 75vw) /* leaves room for the buttons under it on short phones */; max-height: 62vh }
 /* At Home rows: a slimmer stepper leaves the name room for two lines; the size line under it always shows */
 .item .stepper { gap: 2px; padding: 3px }
 .item .stepper button { width: 40px; height: 40px; font-size: 22px }

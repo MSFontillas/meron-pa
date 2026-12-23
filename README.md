@@ -93,6 +93,10 @@ The shared product list is `data/products.csv`. The owner can add to it from a p
 
 Revoke the token on GitHub if the phone is lost.
 
+## Scanning
+
+The camera is asked for a sharp (1080p) picture, about 2x zoom where the phone allows it, and mostly the marked box is read. The light button shows on phones that let web pages use the light. When a code still won't scan: **Take a photo** (uses the phone's own camera app) or **Type the number**.
+
 ## Checks
 
 - `npm run test:e2e` includes an axe scan (WCAG 2.2 AA) of every screen in light and dark at 360 and 390 px (`e2e/a11y.spec.ts`), a numeric check of control edges and the focus ring (`e2e/contrast.spec.ts`), and a virtual screen reader walk (`e2e/screenreader.spec.ts`, an emulation, not VoiceOver or TalkBack).

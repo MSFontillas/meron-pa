@@ -883,3 +883,61 @@ test("hostile text is shown as text, never run (item names, hash links)", async 
   await page.waitForTimeout(500);
   expect(ran).toBe(false);
 });
+
+test("scan: asks for a sharp camera, reads a pack held far away, light and zoom only where the phone has them", async ({ page }) => {
+  await page.addInitScript(() => { Object.assign(window, { __far: true, __hasTorch: true }); });
+  await open(page);
+  await nav(page, "Scan").click();
+  const light = page.getByRole("button", { name: "Light" });
+  await expect(light).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => (window as any).__ask.video.width.ideal)).toBe(1920);
+  await light.click();
+  await expect(light).toHaveAttribute("aria-pressed", "true");
+  // turning the light on must keep the size, zoom and focus: each call replaces the one before
+  expect(await page.evaluate(() => (window as any).__applied)).toMatchObject({ width: { ideal: 1920 }, advanced: [{ focusMode: "continuous" }, { zoom: 2 }, { torch: true }] });
+  await show(page, "4801234012342");
+  await expect(page.getByText("Purefoods Corned Beef +1 At Home")).toBeVisible({ timeout: 20_000 });
+});
+
+test("scan fallbacks: a photo of the barcode, and a typed number with a check for typos", async ({ page }) => {
+  await open(page);
+  await nav(page, "Scan").click();
+  await expect(page.getByRole("button", { name: "Light" })).toHaveCount(0); // this camera has none
+  const png = (code: string) => page.evaluate((c) => { // the fake camera draws it; keep that picture as the photo
+    const w = window as any; const orig = HTMLCanvasElement.prototype.captureStream; let cv: HTMLCanvasElement | null = null;
+    HTMLCanvasElement.prototype.captureStream = function (...a: any[]) { cv = this as HTMLCanvasElement; return orig.apply(this, a as any); };
+    return navigator.mediaDevices.getUserMedia({ video: true }).then((s) => {
+      HTMLCanvasElement.prototype.captureStream = orig; s.getTracks().forEach((t) => t.stop());
+      w.__setBarcode(c); const u = cv!.toDataURL("image/png"); w.__setBarcode(""); return u.split(",")[1];
+    });
+  }, code);
+  const file = page.getByLabel("Photo of the barcode");
+  await file.setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: Buffer.from(await png(""), "base64") });
+  await expect(page.getByText("Couldn't read that photo")).toBeVisible({ timeout: 20_000 });
+  await file.setInputFiles({ name: "code.png", mimeType: "image/png", buffer: Buffer.from(await png("4801234012342"), "base64") });
+  await expect(page.getByText("Purefoods Corned Beef +1 At Home")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Couldn't read that photo")).toHaveCount(0);
+  await expect(page.locator(".cam video")).toBeVisible(); // the camera is back
+
+  await page.getByRole("button", { name: "Type the number" }).click();
+  const num = page.getByLabel("Number under the bars");
+  await num.fill("4801234012343");
+  await page.getByRole("button", { name: "Find it" }).click();
+  await expect(page.getByText("That number doesn't check out")).toBeVisible();
+  await num.fill("4 801234 012342");
+  await page.getByRole("button", { name: "Find it" }).click();
+  await expect(num).toHaveCount(0);
+  await nav(page, "At Home").click();
+  await expect(card(page, "Purefoods Corned Beef").locator("output")).toHaveText("2");
+});
+
+test("scan: with the camera blocked, a typed number still works", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); }; });
+  await nav(page, "Scan").click();
+  await expect(page.getByText("Camera access was blocked")).toBeVisible();
+  await page.getByRole("button", { name: "Type the number" }).click();
+  await page.getByLabel("Number under the bars").fill("4801234012342");
+  await page.getByRole("button", { name: "Find it" }).click();
+  await expect(page.getByText("Purefoods Corned Beef +1 At Home")).toBeVisible({ timeout: 20_000 });
+});

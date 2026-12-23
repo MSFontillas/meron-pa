@@ -13,21 +13,28 @@ export const fakeCamera = () => {
     return s + "101";
   };
   const canvas = document.createElement("canvas");
-  canvas.width = 640; canvas.height = 480;
+  const far = !!(window as unknown as { __far?: boolean }).__far; // a sharp camera with the pack held well away: 2 dots per bar
+  canvas.width = far ? 1920 : 640; canvas.height = far ? 1080 : 480;
   const ctx = canvas.getContext("2d")!;
   let code = "", qr: boolean[][] | null = null;
   const draw = () => {
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 640, 480);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (qr) { const s = Math.floor(400 / qr.length); ctx.fillStyle = "#000"; qr.forEach((r, y) => r.forEach((v, x) => v && ctx.fillRect(120 + x * s, 40 + y * s, s, s))); return; }
     if (!code) return;
     const b = bits(code); ctx.fillStyle = "#000";
-    [...b].forEach((v, i) => { if (v === "1") ctx.fillRect(60 + i * 5, 120, 5, 240); });
+    [...b].forEach((v, i) => { if (v === "1") far ? ctx.fillRect(860 + i * 2, 480, 2, 120) : ctx.fillRect(60 + i * 5, 120, 5, 240); });
   };
   setInterval(draw, 50);
   (window as unknown as { __setBarcode: (c: string) => void }).__setBarcode = (c: string) => { code = c; draw(); };
   (window as unknown as { __setQr: (m: boolean[][] | null) => void }).__setQr = (m) => { qr = m; draw(); };
-  navigator.mediaDevices.getUserMedia = async () => {
+  navigator.mediaDevices.getUserMedia = async (ask) => {
+    (window as unknown as { __ask: unknown }).__ask = ask;
     const s = canvas.captureStream(20);
+    if ((window as unknown as { __hasTorch?: boolean }).__hasTorch) {
+      const t = s.getVideoTracks()[0];
+      t.getCapabilities = () => ({ torch: true, zoom: { min: 1, max: 5 }, focusMode: ["continuous"] }) as MediaTrackCapabilities;
+      t.applyConstraints = async (c) => { (window as unknown as { __applied: unknown }).__applied = c; };
+    }
     (window as unknown as { __stream: MediaStream }).__stream = s;
     await new Promise((r) => setTimeout(r, 300)); // a real camera takes a moment to start
     return s;
